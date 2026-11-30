@@ -2,7 +2,7 @@
 import { profile } from '../../config/site';
 import { getCollection } from 'astro:content';
 import '../../styles/home.css';
-import { newestFirst } from '../../utils/content';
+import { newestFirst, pinnedFirst } from '../../utils/content';
 
 import Layout from '../../layouts/Layout.astro';
 import Scene from '../Scene.astro';
@@ -10,7 +10,7 @@ import Icon from '../Icon.astro';
 import WorkCard from '../WorkCard.astro';
 import PostRow from '../PostRow.astro';
 const works = (await getCollection('works')).sort(newestFirst);
-const posts = (await getCollection('posts')).sort(newestFirst);
+const posts = (await getCollection('posts')).sort(pinnedFirst);
 ---
 
 <Layout>

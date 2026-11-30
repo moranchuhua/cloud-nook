@@ -59,6 +59,21 @@
     font-weight: 400;
     white-space: nowrap;
   }
+  .post-pin {
+    display: inline-block;
+    margin-inline-end: 8px;
+    padding: 0 6px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 1px;
+    line-height: 1.7;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
   .post-arrow {
     font-size: 21px;
     color: var(--accent);
@@ -107,6 +122,11 @@
     .post-arrow {
       font-size: 18px;
       margin-right: 0;
+    }
+    .post-pin {
+      margin-inline-end: 6px;
+      font-size: 9px;
+      letter-spacing: 0.5px;
     }
     .list-page .post-row {
       padding: 23px 0;

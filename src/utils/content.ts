@@ -11,6 +11,15 @@ export function newestFirst(a: DatedEntry, b: DatedEntry): number {
   return oldestFirst(b, a);
 }
 
+interface PinnableDatedEntry {
+  data: { date: Date; pinned?: boolean };
+}
+
+// 置顶是长期状态，不改变原发布日期；多篇置顶之间仍按日期倒序。
+export function pinnedFirst(a: PinnableDatedEntry, b: PinnableDatedEntry): number {
+  return Number(b.data.pinned ?? false) - Number(a.data.pinned ?? false) || newestFirst(a, b);
+}
+
 export function formatPostDate(date: Date): string {
   return date.toISOString().slice(0, 10).replaceAll('-', ' / ');
 }

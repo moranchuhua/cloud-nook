@@ -10,6 +10,10 @@ const otherSharedFixture = path.join(fixtureDir, 'shared-other.mdx');
 const inlineFixture = path.join(fixtureDir, 'inline.mdx');
 const otherInlineFixture = path.join(fixtureDir, 'inline-other.mdx');
 const earlierFixture = path.join(fixtureDir, 'earlier.md');
+const pinnedDir = mkdtempSync(path.join(root, 'src', 'content', 'posts', 'pinned-test-'));
+const pinnedNewerFixture = path.join(pinnedDir, 'pinned-newer.md');
+const pinnedFixture = path.join(pinnedDir, 'pinned.md');
+const unpinnedTagFixture = path.join(pinnedDir, 'unpinned-tag.md');
 const inlinePassword = '00048162872105046925';
 const fixtureContent = `---
 title: Password-protected article fixture
@@ -60,6 +64,18 @@ tags: []
 An earlier article.
 `,
 );
+const pinnedContent = (title, date, pinned) => `---
+title: ${title}
+description: Pinned ordering fixture
+date: ${date}
+tags: [置顶标签]
+${pinned ? 'pinned: true\n' : ''}---
+
+Pinned ordering fixture body.
+`;
+writeFileSync(pinnedNewerFixture, pinnedContent('Pinned newer fixture', '1998-06-20', true));
+writeFileSync(pinnedFixture, pinnedContent('Pinned older fixture', '1998-06-15', true));
+writeFileSync(unpinnedTagFixture, pinnedContent('Unpinned tag fixture', '1998-06-25', false));
 
 // 使用独立输出目录，验证两种 SEO 模式，保留正常 dist 供开发者预览。
 try {
@@ -74,6 +90,7 @@ try {
       SITE_TEST_EXPECT_SITE: site,
       SITE_TEST_BUILD_DIR: output,
       SITE_TEST_ENCRYPTED_POST: path.basename(fixtureDir).toLowerCase(),
+      SITE_TEST_PINNED_POST: path.basename(pinnedDir).toLowerCase(),
       SITE_TEST_INLINE_POST_PASSWORD: inlinePassword,
       POSTS_PASSWORD: 'SiteTest-Passphrase-f4237850b3f9',
     };
@@ -104,5 +121,9 @@ try {
   unlinkSync(inlineFixture);
   unlinkSync(otherInlineFixture);
   unlinkSync(earlierFixture);
+  unlinkSync(pinnedNewerFixture);
+  unlinkSync(pinnedFixture);
+  unlinkSync(unpinnedTagFixture);
+  rmdirSync(pinnedDir);
   rmdirSync(fixtureDir);
 }

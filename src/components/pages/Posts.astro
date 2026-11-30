@@ -1,12 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import '../../styles/posts.css';
-import { newestFirst } from '../../utils/content';
+import { pinnedFirst } from '../../utils/content';
 
 import Layout from '../../layouts/Layout.astro';
 import PostRow from '../PostRow.astro';
 import Icon from '../Icon.astro';
-const posts = (await getCollection('posts')).sort(newestFirst);
+const posts = (await getCollection('posts')).sort(pinnedFirst);
 const postEntries = posts.map((post) => ({
   post,
   folder: post.filePath?.match(/^src\/content\/posts\/(.+)\/[^/]+$/)?.[1] ?? '',

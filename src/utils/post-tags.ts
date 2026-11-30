@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { newestFirst } from './content';
+import { pinnedFirst } from './content';
 
 type Post = CollectionEntry<'posts'>;
 
@@ -15,7 +15,7 @@ async function tagSlug(name: string): Promise<string> {
 
 export async function buildPostTagIndex(posts: readonly Post[]) {
   const index = new Map<string, Post[]>();
-  for (const post of [...posts].sort(newestFirst)) {
+  for (const post of [...posts].sort(pinnedFirst)) {
     for (const name of new Set(post.data.tags.map((tag) => tag.trim()))) {
       if (!name) continue;
       const entries = index.get(name);

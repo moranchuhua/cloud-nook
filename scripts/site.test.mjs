@@ -129,6 +129,80 @@ test('标签总览去重，标签页按完整标签匹配并按日期倒序列�
   assert.doesNotMatch(overview, /<a href="\/tags\/[^"/]+\/">\s*<span>\s*<\/span>/);
 });
 
+test('置顶文章在首页、文章列表和标签页优先，归档仍按原发布日期', (context) => {
+  const fixture = process.env.SITE_TEST_PINNED_POST;
+  if (!fixture) return context.skip('需要通过 npm run test:site 生成置顶样例');
+
+  const link = (slug) => `/posts/${fixture}/${slug}/`;
+  const rows = (html) =>
+    [...html.matchAll(/<a class="post-row"[\s\S]*?<\/a>/g)].map(([anchor]) => ({
+      href: anchor.match(/href="([^"]+)"/)?.[1],
+      pinned: anchor.includes('data-pinned="true"'),
+      badge: anchor.includes('<span class="post-pin">置顶</span>'),
+    }));
+
+  const homeRows = rows(pages.find(({ route }) => route === '/').html);
+  assert.equal(homeRows.length, 3);
+  assert.deepEqual(
+    homeRows.slice(0, 2).map(({ href }) => href),
+    [link('pinned-newer'), link('pinned')],
+  );
+  assert.deepEqual(
+    homeRows.slice(0, 2).map(({ pinned, badge }) => [pinned, badge]),
+    [
+      [true, true],
+      [true, true],
+    ],
+  );
+
+  const listRows = rows(pages.find(({ route }) => route === '/posts/').html);
+  assert.deepEqual(
+    listRows.slice(0, 2).map(({ href }) => href),
+    [link('pinned-newer'), link('pinned')],
+  );
+  const unpinnedIndex = listRows.findIndex(({ href }) => href === link('unpinned-tag'));
+  assert.ok(unpinnedIndex > 1);
+  assert.deepEqual([listRows[unpinnedIndex].pinned, listRows[unpinnedIndex].badge], [false, false]);
+
+  const overview = pages.find(({ route }) => route === '/tags/').html;
+  const tagLink = [
+    ...overview.matchAll(/<a href="(\/tags\/[^"/]+\/)">\s*<span>置顶标签<\/span>/g),
+  ][0]?.[1];
+  assert.ok(tagLink);
+  const tagRows = rows(pages.find(({ route }) => route === decodeURIComponent(tagLink)).html);
+  assert.deepEqual(
+    tagRows.map(({ href }) => href),
+    [link('pinned-newer'), link('pinned'), link('unpinned-tag')],
+  );
+
+  const archive = pages.find(({ route }) => route === '/archive/').html;
+  const year = archive.match(
+    /<section class="archive-year">\s*<h2>1998 年<\/h2>([\s\S]*?)<\/section>/,
+  )?.[1];
+  assert.ok(year);
+  const archived = [
+    ...year.matchAll(/<time datetime="([^"]+)">([^<]+)<\/time>\s*<a href="([^"]+)">/g),
+  ]
+    .map(([, datetime, date, href]) => ({ datetime, date, href }))
+    .filter(({ href }) => href.startsWith(`/posts/${fixture}/`));
+  assert.deepEqual(
+    archived.map(({ date, href }) => [date, href]),
+    [
+      ['06 / 25', link('unpinned-tag')],
+      ['06 / 20', link('pinned-newer')],
+      ['06 / 15', link('pinned')],
+    ],
+  );
+  assert.deepEqual(
+    archived.map(({ datetime }) => datetime),
+    ['1998-06-25T00:00:00.000Z', '1998-06-20T00:00:00.000Z', '1998-06-15T00:00:00.000Z'],
+  );
+
+  const article = pages.find(({ route }) => route === link('pinned'));
+  assert.ok(article);
+  assert.match(article.html, /<time datetime="1998-06-15T00:00:00.000Z">1998 \/ 06 \/ 15<\/time>/);
+});
+
 test('All local links and assets resolve', () => {
   for (const page of pages) {
     for (const match of page.html.matchAll(/(?:href|src)="(\/(?!\/)[^"]*)"/g)) {

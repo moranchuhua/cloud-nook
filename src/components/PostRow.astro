@@ -14,6 +14,7 @@ const { post, folder } = Astro.props;
   class="post-row"
   href={contentPath('posts', post)}
   data-reveal
+  data-pinned={post.data.pinned ? 'true' : undefined}
   data-folder={folder === undefined ? undefined : `/${folder}`}
   data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}
 >
@@ -23,6 +24,7 @@ const { post, folder } = Astro.props;
   </div>
   <div class="post-info">
     <h3>
+      {post.data.pinned && <span class="post-pin">置顶</span>}
       {post.data.title} {post.data.encrypted && <span class="post-lock">需密码</span>}
     </h3>
     {post.data.tags.length > 0 && <span class="eyebrow">{post.data.tags.join(' · ')}</span>}

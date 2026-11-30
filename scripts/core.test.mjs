@@ -6,6 +6,33 @@ import {
   matchHeadingLinks,
   readingProgress,
 } from '../src/scripts/reading-position.ts';
+import { pinnedFirst } from '../src/utils/content.ts';
+
+test('置顶文章优先且保留原发布日期，未置顶文章仍按日期倒序', () => {
+  const entry = (id, date, pinned) => ({
+    id,
+    data: { date: new Date(date), ...(pinned === undefined ? {} : { pinned }) },
+  });
+  const posts = [
+    entry('latest', '2026-11-21'),
+    entry('pinned-old', '2020-01-01', true),
+    entry('pinned-new', '2024-01-01', true),
+    entry('older', '2026-01-01', false),
+  ];
+  const sorted = [...posts].sort(pinnedFirst);
+  assert.deepEqual(
+    sorted.map(({ id }) => id),
+    ['pinned-new', 'pinned-old', 'latest', 'older'],
+  );
+  assert.equal(sorted[1].data.date.toISOString(), '2020-01-01T00:00:00.000Z');
+  assert.equal(sorted[2].data.date.toISOString(), '2026-11-21T00:00:00.000Z');
+
+  const unpinned = [entry('a', '2024-01-01'), entry('b', '2025-01-01', false)];
+  assert.deepEqual(
+    [...unpinned].sort(pinnedFirst).map(({ id }) => id),
+    ['b', 'a'],
+  );
+});
 
 test('短文全部可见即完成，尚未进入视口时为零', () => {
   assert.equal(readingProgress(400, 200, 900), 1);

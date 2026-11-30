@@ -7,11 +7,15 @@ const common = z.object({
   date: z.coerce.date(),
   tags: z.array(z.string()),
 });
+const categoryName = z.string().trim().min(1);
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
   schema: common
     .extend({
-      category: z.string().trim().min(1).optional(),
+      category: z
+        .union([categoryName, z.array(categoryName).min(1)])
+        .transform((category) => (typeof category === 'string' ? [category] : category))
+        .optional(),
       pinned: z.boolean().default(false),
       encrypted: z.boolean().default(false),
       password: z

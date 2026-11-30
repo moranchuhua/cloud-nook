@@ -1,0 +1,21 @@
+---
+import type { CategoryNode } from '../utils/post-categories';
+
+interface Props {
+  categories: readonly CategoryNode[];
+}
+
+const { categories } = Astro.props;
+---
+
+<ul class="post-category-tree" role="list">
+  {categories.map(({ name, href, posts, children }) => (
+    <li>
+      <a href={href}>
+        <span>{name}</span>
+        <small>{posts.length} 篇</small>
+      </a>
+      {children.length > 0 && <Astro.self categories={children} />}
+    </li>
+  ))}
+</ul>

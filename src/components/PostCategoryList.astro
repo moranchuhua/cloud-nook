@@ -1,0 +1,20 @@
+---
+import '../styles/post-groups.css';
+
+interface Props {
+  categories: readonly { name: string; href: string; posts: readonly unknown[] }[];
+}
+
+const { categories } = Astro.props;
+---
+
+<ul class="post-group-list" role="list">
+  {categories.map(({ name, href, posts }) => (
+    <li>
+      <a href={href}>
+        <span>{name}</span>
+        <small>{posts.length} 篇</small>
+      </a>
+    </li>
+  ))}
+</ul>

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createDecipheriv, pbkdf2Sync } from 'node:crypto';
+import { createDecipheriv, createHash, pbkdf2Sync } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -138,41 +138,104 @@ test('标签总览去重，标签页按完整标签匹配并按日期倒序列�
   assert.doesNotMatch(overview, /<a href="\/tags\/[^"/]+\/">\s*<span>\s*<\/span>/);
 });
 
-test('文章分类按字段跨目录聚合，分类链接和文章回链一致', (context) => {
+test('多级文章分类保留一级地址，跨目录汇总，且区分同名子分类', (context) => {
   const encrypted = process.env.SITE_TEST_ENCRYPTED_POST;
   const pinned = process.env.SITE_TEST_PINNED_POST;
   if (!encrypted || !pinned) return context.skip('需要通过 npm run test:site 生成分类样例');
 
-  const overview = pages.find(({ route }) => route === '/categories/').html;
-  const links = [
-    ...overview.matchAll(
-      /<a href="(\/categories\/[^"/]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇<\/small>/g,
+  const htmlAt = (href) => {
+    const page = pages.find(({ route }) => route === decodeURIComponent(href));
+    assert.ok(page, `Missing category or post: ${href}`);
+    return page.html;
+  };
+  const categoryLinks = (html) => [
+    ...html.matchAll(
+      /<a href="(\/categories\/[^" ]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇<\/small>/g,
     ),
   ];
+  const categoryFrom = (html, name, count) => {
+    const matches = categoryLinks(html).filter(([, , label]) => label === name);
+    assert.equal(matches.length, 1, name);
+    const [, href, , actualCount] = matches[0];
+    assert.equal(Number(actualCount), count, name);
+    assert.ok(htmlAt(href).includes(`<h1>${name}</h1>`), name);
+    return href;
+  };
+  const overview = htmlAt('/categories/');
+  const rootName = '分类 / SiteTest?#';
+  const root = categoryFrom(overview, rootName, 5);
+  const legacyHash = createHash('sha256').update(rootName).digest('hex').slice(0, 16);
+  assert.equal(root, `/categories/${encodeURIComponent(`分类-sitetest-${legacyHash}`)}/`);
+  const otherRoot = categoryFrom(overview, '分类 - SiteTest', 1);
+  assert.notEqual(root, otherRoot);
+  const astro = categoryFrom(htmlAt(root), 'Astro', 2);
+  const web = categoryFrom(htmlAt(root), 'Web', 1);
+  const otherAstro = categoryFrom(htmlAt(otherRoot), 'Astro', 1);
+  const topic = categoryFrom(htmlAt(astro), '内容 / 集合?#', 2);
+  const deep = categoryFrom(htmlAt(topic), '深入', 1);
+  assert.equal(astro.slice(root.length), otherAstro.slice(otherRoot.length));
+  assert.notEqual(astro, otherAstro);
+  for (const [parent, children] of [
+    [root, [astro, web]],
+    [otherRoot, [otherAstro]],
+    [astro, [topic]],
+    [topic, [deep]],
+  ]) {
+    for (const href of children) {
+      assert.ok(href.startsWith(parent));
+      assert.match(href.slice(parent.length), /^[^/]+\/$/);
+    }
+    assert.deepEqual(
+      categoryLinks(htmlAt(parent)).map(([, href]) => href),
+      children,
+    );
+  }
+  assert.deepEqual(categoryLinks(htmlAt(deep)), []);
+
+  const tree = overview.match(
+    /<nav[^>]+aria-label="文章分类树"[^>]+tabindex="0">([\s\S]*?)<\/nav>/,
+  )?.[1];
+  assert.ok(tree, 'Category overview contains a keyboard-focusable tree');
+  const ancestry = [];
+  const nodes = new Map();
+  for (const [token, href, , count] of tree.matchAll(
+    /<li>|<\/li>|<a href="(\/categories\/[^" ]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇<\/small>/g,
+  )) {
+    if (token === '<li>') ancestry.push(undefined);
+    else if (token === '</li>') ancestry.pop();
+    else {
+      const parent = ancestry.at(-2);
+      assert.equal(parent ?? '/categories/', href.replace(/[^/]+\/$/, ''), href);
+      assert.ok(!nodes.has(href), `Duplicate tree node: ${href}`);
+      nodes.set(href, [parent, Number(count)]);
+      ancestry[ancestry.length - 1] = href;
+    }
+  }
+  assert.deepEqual(
+    [...nodes].filter(([href]) => href.startsWith(root)),
+    [
+      [root, [undefined, 5]],
+      [astro, [root, 2]],
+      [topic, [astro, 2]],
+      [deep, [topic, 1]],
+      [web, [root, 1]],
+    ],
+  );
+  assert.deepEqual(nodes.get(otherAstro), [otherRoot, 1]);
+
   const shared = `/posts/${encrypted}/shared/`;
   const inline = `/posts/${encrypted}/inline/`;
-  const expectedGroups = [
-    [
-      '分类 / SiteTest?#',
-      [
-        `/posts/${pinned}/pinned-newer/`,
-        `/posts/${pinned}/pinned/`,
-        shared,
-        `/posts/${pinned}/unpinned-tag/`,
-      ],
-    ],
-    ['分类 - SiteTest', [inline]],
-  ];
-  const categoryRoutes = new Set();
-  for (const [name, expectedPosts] of expectedGroups) {
-    const matching = links.filter(([, , label]) => label === name);
-    assert.equal(matching.length, 1, name);
-    const [, href, , count] = matching[0];
-    const route = decodeURIComponent(href);
-    categoryRoutes.add(route);
-    assert.equal(Number(count), expectedPosts.length, name);
-    const { html } = pages.find((page) => page.route === route);
-    assert.ok(html.includes(`<h1>${name}</h1>`));
+  const newer = `/posts/${pinned}/pinned-newer/`;
+  const older = `/posts/${pinned}/pinned/`;
+  const unpinned = `/posts/${pinned}/unpinned-tag/`;
+  for (const [href, expectedPosts] of [
+    [root, [newer, older, shared, `/posts/${encrypted}/earlier/`, unpinned]],
+    [astro, [newer, older]],
+    [topic, [newer, older]],
+    [deep, [newer]],
+    [otherAstro, [inline]],
+  ]) {
+    const html = htmlAt(href);
     assert.match(
       html,
       /<a href="\/categories\/" class="active" aria-current="page">\s*分类\s*<\/a>/,
@@ -181,14 +244,23 @@ test('文章分类按字段跨目录聚合，分类链接和文章回链一致',
       [...html.matchAll(/<a class="post-row" href="([^"]+)"/g)].map((match) => match[1]),
       expectedPosts,
     );
-    for (const postRoute of expectedPosts) {
-      const post = pages.find((page) => page.route === postRoute);
-      assert.ok(post.html.includes(`<a href="${href}">${name}</a>`), postRoute);
-    }
   }
-  assert.equal(categoryRoutes.size, expectedGroups.length);
-  const uncategorized = pages.find(({ route }) => route === `/posts/${encrypted}/shared-other/`);
-  assert.doesNotMatch(uncategorized.html, /href="\/categories\/[^"/]+\//);
+  const categoryHrefs = (html) =>
+    [...html.matchAll(/href="(\/categories\/[^" ]*)"/g)].map(([, href]) => href);
+  const parentNav = htmlAt(deep).match(/<nav[^>]+aria-label="上级分类">([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(parentNav);
+  assert.deepEqual(categoryHrefs(parentNav), ['/categories/', root, astro, topic]);
+  for (const [post, expectedPath] of [
+    [newer, [root, astro, topic, deep]],
+    [shared, [root]],
+    [unpinned, [root]],
+    [inline, [otherRoot, otherAstro]],
+    [`/posts/${encrypted}/shared-other/`, []],
+  ]) {
+    const breadcrumbs = htmlAt(post).match(/<div class="breadcrumbs">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(breadcrumbs);
+    assert.deepEqual(categoryHrefs(breadcrumbs), expectedPath, post);
+  }
   assert.doesNotMatch(overview, /<span>未分类<\/span>/);
 });
 

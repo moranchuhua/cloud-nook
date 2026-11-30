@@ -1,10 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
+import PostCategoryTree from '../../components/PostCategoryTree.astro';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/post-groups.css';
+import '../../styles/post-category-tree.css';
 import { buildPostCategoryIndex } from '../../utils/post-categories';
 
-const categories = await buildPostCategoryIndex(await getCollection('posts'));
+const { roots } = await buildPostCategoryIndex(await getCollection('posts'));
 ---
 
 <Layout title="文章分类" description="按分类浏览日常手记和技术教程。">
@@ -12,17 +14,10 @@ const categories = await buildPostCategoryIndex(await getCollection('posts'));
     <header class="page-header post-group-heading">
       <h1>文章分类</h1>
     </header>
-    {categories.length ? (
-      <ul class="post-group-list" role="list">
-        {categories.map(({ name, href, posts }) => (
-          <li>
-            <a href={href}>
-              <span>{name}</span>
-              <small>{posts.length} 篇</small>
-            </a>
-          </li>
-        ))}
-      </ul>
+    {roots.length ? (
+      <nav class="post-category-tree-scroll" aria-label="文章分类树" tabindex="0">
+        <PostCategoryTree categories={roots} />
+      </nav>
     ) : (
       <p class="empty-state">暂无文章分类</p>
     )}

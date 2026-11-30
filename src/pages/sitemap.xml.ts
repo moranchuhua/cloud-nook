@@ -10,7 +10,7 @@ export const GET: APIRoute = async ({ site }) => {
       headers: { 'Content-Type': 'application/xml' },
     });
   const [posts, works] = await Promise.all([getCollection('posts'), getCollection('works')]);
-  const [categories, tags] = await Promise.all([
+  const [{ categories }, tags] = await Promise.all([
     buildPostCategoryIndex(posts),
     buildPostTagIndex(posts),
   ]);

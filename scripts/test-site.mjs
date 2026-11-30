@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import assert from 'node:assert/strict';
 import { mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -54,7 +55,7 @@ writeFileSync(
   inlineFixture,
   inlineContent.replace(
     'tags: []',
-    'tags: ["标签 - SiteTest", "标签 / SiteTest?# 扩展"]\ncategory: "分类 - SiteTest"',
+    'tags: ["标签 - SiteTest", "标签 / SiteTest?# 扩展"]\ncategory: ["分类 - SiteTest", Astro]',
   ),
 );
 writeFileSync(otherInlineFixture, inlineContent);
@@ -65,23 +66,30 @@ title: Earlier archive fixture
 description: An article from the previous year in Beijing
 date: '1999-12-31T15:30:00Z'
 tags: []
+category: ["分类 / SiteTest?#", Web]
 ---
 
 An earlier article.
 `,
 );
-const pinnedContent = (title, date, pinned) => `---
+const pinnedContent = (title, date, pinned, ...levels) => `---
 title: ${title}
 description: Pinned ordering fixture
 date: ${date}
 tags: [置顶标签]
-category: "分类 / SiteTest?#"
+category: ${JSON.stringify(['分类 / SiteTest?#', ...levels])}
 ${pinned ? 'pinned: true\n' : ''}---
 
 Pinned ordering fixture body.
 `;
-writeFileSync(pinnedNewerFixture, pinnedContent('Pinned newer fixture', '1998-06-20', true));
-writeFileSync(pinnedFixture, pinnedContent('Pinned older fixture', '1998-06-15', true));
+writeFileSync(
+  pinnedNewerFixture,
+  pinnedContent('Pinned newer fixture', '1998-06-20', true, ' Astro ', '内容 / 集合?#', '深入'),
+);
+writeFileSync(
+  pinnedFixture,
+  pinnedContent('Pinned older fixture', '1998-06-15', true, 'Astro', '内容 / 集合?#'),
+);
 writeFileSync(unpinnedTagFixture, pinnedContent('Unpinned tag fixture', '1998-06-25', false));
 
 // 使用独立输出目录，验证两种 SEO 模式，保留正常 dist 供开发者预览。
@@ -121,6 +129,30 @@ try {
       }
     }
     if (process.exitCode) break;
+  }
+
+  if (!process.exitCode) {
+    const invalidFixture = path.join(fixtureDir, 'invalid-category.md');
+    try {
+      for (const category of ['[]', '[前端, "  "]', '[前端, 42]']) {
+        writeFileSync(
+          invalidFixture,
+          `---\ntitle: Invalid category\ndescription: Validation fixture\ndate: 2000-01-01\ntags: []\ncategory: ${category}\n---\n`,
+        );
+        const result = spawnSync(
+          process.execPath,
+          ['node_modules/astro/bin/astro.mjs', 'sync', '--config', 'scripts/astro-test.config.mjs'],
+          { cwd: root, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' }, encoding: 'utf8' },
+        );
+        if (result.error) throw result.error;
+        const output = `${result.stdout}\n${result.stderr}`;
+        assert.equal(result.status, 1, `Expected category ${category} to be rejected\n${output}`);
+        assert.match(output, /InvalidContentEntryDataError[\s\S]*invalid-category[\s\S]*category/);
+        console.log(`✔ 文章分类校验拒绝 ${category}`);
+      }
+    } finally {
+      unlinkSync(invalidFixture);
+    }
   }
 } finally {
   unlinkSync(fixture);

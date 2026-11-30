@@ -37,6 +37,16 @@
   .post-group-heading h1 {
     overflow-wrap: anywhere;
   }
+  .post-category-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+  .post-category-children {
+    margin-block-end: 24px;
+  }
 }
 
 @layer responsive {

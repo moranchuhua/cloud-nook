@@ -137,14 +137,6 @@
     color: var(--ink);
     letter-spacing: 1px;
   }
-  .footer-right {
-    text-align: right;
-    display: grid;
-    gap: 5px;
-  }
-  .footer-right small {
-    font-size: inherit;
-  }
   .socials {
     display: flex;
     gap: 18px;
@@ -224,9 +216,6 @@
       flex-direction: column;
       gap: 20px;
       padding-block: 30px;
-    }
-    .footer-right {
-      text-align: left;
     }
     .socials {
       justify-content: flex-start;

@@ -46,7 +46,7 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
     <meta property="og:locale" content="zh_CN" />
     {canonical && <meta property="og:url" content={canonical.href} />}
     {Astro.site && (
-      <meta property="og:image" content={new URL('/images/sky-studio.svg', Astro.site).href} />
+      <meta property="og:image" content={new URL('/images/background.jpg', Astro.site).href} />
     )}
     <script is:inline>
       // 首次绘制前恢复主题，避免深色模式短暂闪白；交互状态由 theme.ts 同步。
@@ -116,20 +116,15 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
       <a href="/" class="footer-brand">
         <Icon name="cloud" /> {profile.siteName}
       </a>
-      <div class="footer-right">
-        {profile.socials.length > 0 && (
-          <div class="socials">
-            {profile.socials.map((s) => (
-              <a href={s.url} target="_blank" rel="noopener noreferrer">
-                {s.label}
-              </a>
-            ))}
-          </div>
-        )}
-        <small>
-          © {new Date().getFullYear()} {profile.nickname}
-        </small>
-      </div>
+      {profile.socials.length > 0 && (
+        <div class="socials">
+          {profile.socials.map((s) => (
+            <a href={s.url} target="_blank" rel="noopener noreferrer">
+              {s.label}
+            </a>
+          ))}
+        </div>
+      )}
     </footer>
     <script>
       import '../scripts/app';

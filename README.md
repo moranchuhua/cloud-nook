@@ -8,7 +8,7 @@
 
 - 文章默认按发布日期倒序排列，置顶文章优先显示；可按标题、摘要和标签搜索，也可按内容目录筛选。
 - 文章详情提供目录、阅读进度和相邻文章导航。作品可按类别筛选，详情页也提供正文目录。
-- 首页包含 SVG 窗景和 Canvas 粒子效果。主题首次访问时跟随系统，手动切换后保存选择。视觉效果会随设备和系统的减少动画偏好调整。
+- 站点使用背景图和 Canvas 粒子效果。主题首次访问时跟随系统，手动切换后保存选择。视觉效果会随设备和系统的减少动画偏好调整。
 
 ## 本地开发
 
@@ -90,11 +90,11 @@ password: '替换为这篇文章的独立密码'
 
 ### 添加作品
 
-在 `src/content/works/` 下新建文件，例如 `sky-studio.md` 对应 `/works/sky-studio/`。保留文章示例中的四个通用字段，并在文件顶部的元数据区增加以下字段。
+在 `src/content/works/` 下新建文件，例如 `my-project.md` 对应 `/works/my-project/`。保留文章示例中的四个通用字段，并在文件顶部的元数据区增加以下字段。
 
 ```yaml
 category: 界面设计
-cover: /images/sky-studio.svg
+cover: /images/cloud-diary.svg
 color: '#d7e8f4'
 label: UI / CONCEPT
 ```
@@ -103,13 +103,13 @@ label: UI / CONCEPT
 
 ## 站点配置
 
-| 修改项                           | 文件                                                                    |
-| -------------------------------- | ----------------------------------------------------------------------- |
-| 站点名、作者简介、头像和社交链接 | `src/config/site.ts` 中的 `profile`                                     |
-| 粒子数量、视差和特效开关         | `src/config/site.ts` 中的 `effects`                                     |
-| 首页和关于页文案                 | `src/components/pages/Home.astro` 和 `src/components/pages/About.astro` |
-| 昼夜主题颜色和窗景样式           | `src/styles/global.css` 和 `src/styles/scene-themes.css`                |
-| 分享图                           | `src/layouts/Layout.astro` 中的 `og:image`                              |
+| 修改项                     | 文件                                                                    |
+| -------------------------- | ----------------------------------------------------------------------- |
+| 站点名、作者简介和社交链接 | `src/config/site.ts` 中的 `profile`                                     |
+| 粒子数量、视差和特效开关   | `src/config/site.ts` 中的 `effects`                                     |
+| 首页和关于页文案           | `src/components/pages/Home.astro` 和 `src/components/pages/About.astro` |
+| 昼夜主题颜色和站点背景     | `src/styles/global.css`                                                 |
+| 分享图                     | `src/layouts/Layout.astro` 中的 `og:image`                              |
 
 在 `site.config.mjs` 中设置公开站点地址。
 

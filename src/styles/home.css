@@ -188,26 +188,6 @@
   .journal-aside .text-link {
     margin-top: 16px;
   }
-  .hello-banner {
-    border-block: 1px solid var(--line);
-    display: flex;
-    gap: 28px;
-    align-items: center;
-    padding: 32px 0;
-    margin-bottom: 65px;
-  }
-  .hello-banner > span {
-    color: #adc9df;
-    font-size: 43px;
-  }
-  .hello-banner h2 {
-    font-size: 22px;
-    letter-spacing: 1px;
-    margin: 6px 0;
-  }
-  .hello-banner .button {
-    margin-left: auto;
-  }
   [data-theme='dark'] .hero-kicker,
   [data-theme='dark'] .hero-intro {
     color: #afbed4;
@@ -248,12 +228,6 @@
     }
     .journal-section {
       gap: 35px;
-    }
-    .hello-banner {
-      gap: 20px;
-    }
-    .hello-banner h2 {
-      font-size: 20px;
     }
   }
   @media (max-width: 760px) {
@@ -341,27 +315,6 @@
     }
     .journal-aside .text-link {
       margin-top: 10px;
-    }
-    .hello-banner {
-      flex-wrap: wrap;
-      padding: 25px 0;
-      margin-bottom: 25px;
-      gap: 12px;
-    }
-    .hello-banner > span {
-      font-size: 30px;
-    }
-    .hello-banner h2 {
-      font-size: 17px;
-      letter-spacing: 0;
-    }
-    .hello-banner .button {
-      margin-left: 42px;
-      padding: 8px 13px;
-      min-height: 38px;
-    }
-    .hello-banner > div {
-      flex: 0 0 calc(100% - 50px);
     }
   }
 }

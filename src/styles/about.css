@@ -20,8 +20,7 @@
     margin-top: 10px;
     white-space: normal;
   }
-  .about-collection,
-  .about-scene {
+  .about-collection {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: clamp(16px, 3vw, 36px);
@@ -36,22 +35,11 @@
     font-size: var(--font-item-title);
     margin-bottom: 6px;
   }
-  .about-scene {
-    align-items: center;
-  }
-  .about-scene-image {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-  }
 }
 
 @layer responsive {
   @media (max-width: 760px) {
-    .about-collection,
-    .about-scene {
+    .about-collection {
       grid-template-columns: minmax(0, 1fr);
     }
   }

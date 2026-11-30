@@ -130,19 +130,12 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
     *,
     *:before,
     *:after {
       animation: none !important;
       transition: none !important;
       scroll-behavior: auto !important;
-    }
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation: none !important;
     }
   }
 }

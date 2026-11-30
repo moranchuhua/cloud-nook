@@ -11,7 +11,6 @@
     position: absolute;
     inset: 0;
     background: linear-gradient(180deg, #b8dcf5 0%, #e0edf8 53%, #f6eff7 100%);
-    transition: background 0.8s ease;
   }
 
   .scene-art {
@@ -24,7 +23,6 @@
     right: -5%;
     bottom: 0;
     will-change: transform;
-    transition: filter 0.8s ease;
   }
   .scene-cloud {
     position: absolute;
@@ -54,7 +52,6 @@
     font-family: var(--serif);
     letter-spacing: 8px;
     color: #496c8b;
-    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
   }
   .scene-caption small {
     font-family: var(--sans);
@@ -114,6 +111,9 @@
   .scene-landscape {
     position: absolute;
     inset: 0;
+  }
+  .scene-landscape,
+  .scene-caption {
     transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
   }
 }
@@ -142,7 +142,6 @@
       right: -163px;
       bottom: 28px;
       object-fit: contain;
-      opacity: 1;
     }
     .scene-sky {
       background: linear-gradient(#d2e7f8, #ebf3fc 50%, #dfedf8);

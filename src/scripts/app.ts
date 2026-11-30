@@ -9,12 +9,12 @@ import type { Cleanup, PageContext } from './lifecycle';
 
 // 每次切页或媒体条件变化，都销毁上一轮交互，避免重复监听和残留动画。
 let dispose: Cleanup | undefined;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 function initialize() {
   dispose?.();
 
   const controller = new AbortController();
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const cleanups: Cleanup[] = [];
   const page: PageContext = {
     signal: controller.signal,
@@ -56,6 +56,12 @@ function initialize() {
 
 document.addEventListener('astro:page-load', initialize);
 document.addEventListener('astro:before-swap', (event) => {
+  if (reduced.matches) {
+    const { viewTransition } = event;
+    // 跳过动效会拒绝 ready，但 Astro 仍会完成页面交换。
+    void viewTransition.ready.catch(() => {});
+    viewTransition.skipTransition();
+  }
   dispose?.();
   dispose = undefined;
   event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme;

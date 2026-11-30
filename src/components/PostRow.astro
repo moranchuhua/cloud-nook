@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 import { contentPath } from '../utils/content';
 import '../styles/post-row.css';
 import { formatPostDay, formatPostMonth } from '../utils/content';
@@ -12,7 +13,7 @@ const { post, folder } = Astro.props;
 
 <a
   class="post-row"
-  href={contentPath('posts', post)}
+  href={sitePath(contentPath('posts', post))}
   data-reveal
   data-pinned={post.data.pinned ? 'true' : undefined}
   data-folder={folder === undefined ? undefined : `/${folder}`}

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import '../../styles/about.css';
 import Layout from '../../layouts/Layout.astro';
 ---
@@ -18,7 +19,7 @@ import Layout from '../../layouts/Layout.astro';
       <p>
         最初只想有这么一个地方。忙完一天，推开窗能看见云，桌上还有一本没写完的手记。做过的网页、画到一半的图、随手记下的念头，都可以先放在这里，等有空再接着做。
       </p>
-      <a class="text-link" href="/posts/build-a-base/">
+      <a class="text-link" href={sitePath('/posts/build-a-base/')}>
         读建站手记《给热爱，留一个小小的位置》
       </a>
     </section>
@@ -31,14 +32,14 @@ import Layout from '../../layouts/Layout.astro';
           <p>
             界面设计、互动实验和场景插画。有一座夏日傍晚的无人站台，也有一张可以寄出心事的星图。
           </p>
-          <a class="text-link" href="/works/">
+          <a class="text-link" href={sitePath('/works/')}>
             查看创作
           </a>
         </div>
         <div class="about-entry">
           <h3>文章</h3>
           <p>记下建站时遇到的问题、试过的网页动画，也写偶尔从屏幕前抬头看到的天空。</p>
-          <a class="text-link" href="/posts/">
+          <a class="text-link" href={sitePath('/posts/')}>
             浏览文章
           </a>
         </div>

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import '../../styles/article.css';
 import '../../styles/prose.css';
 import { render } from 'astro:content';
@@ -16,9 +17,9 @@ const { Content, headings } = await render(work);
   <article class="container page-shell">
     <div class="article-top">
       <div class="breadcrumbs">
-        <a href="/">首页</a>
+        <a href={sitePath('/')}>首页</a>
         <span>/</span>
-        <a href="/works/">创作展览</a>
+        <a href={sitePath('/works/')}>创作展览</a>
         <span>/</span>
         <span>{work.data.category}</span>
       </div>
@@ -36,7 +37,7 @@ const { Content, headings } = await render(work);
       </header>
       <img
         class="article-cover"
-        src={work.data.cover}
+        src={sitePath(work.data.cover)}
         width="800"
         height="560"
         alt={`《${work.data.title}》的封面`}
@@ -48,7 +49,7 @@ const { Content, headings } = await render(work);
           <Content />
         </div>
         <div class="article-nav">
-          <a href="/works/">返回创作展览</a>
+          <a href={sitePath('/works/')}>返回创作展览</a>
         </div>
       </div>
       <aside class="toc" aria-label="作品目录">

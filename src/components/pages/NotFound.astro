@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import '../../styles/not-found.css';
 import Layout from '../../layouts/Layout.astro';
 ---
@@ -9,7 +10,7 @@ import Layout from '../../layouts/Layout.astro';
     <div class="not-found-content">
       <h1>页面没找到</h1>
       <p>这个页面可能搬了家，先回小筑坐坐吧。</p>
-      <a class="button primary" href="/">
+      <a class="button primary" href={sitePath('/')}>
         返回首页
       </a>
     </div>

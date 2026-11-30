@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/post-groups.css';
@@ -21,7 +22,7 @@ const description = '按标签查找相同主题的文章。';
       <ul class="post-group-list" role="list">
         {tags.map(({ name, href, posts }) => (
           <li>
-            <a href={href}>
+            <a href={sitePath(href)}>
               <span>{name}</span>
               <small>{posts.length} 篇文章</small>
             </a>

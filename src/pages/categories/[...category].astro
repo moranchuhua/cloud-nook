@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import { getCollection } from 'astro:content';
 import type { InferGetStaticPropsType } from 'astro';
 import PostCategoryList from '../../components/PostCategoryList.astro';
@@ -24,13 +25,13 @@ const title = [...ancestors.map((category) => category.name), name].join(' / ');
   <div class="container page-shell list-page">
     <header class="page-header post-group-heading">
       <nav class="post-category-path" aria-label="上级分类">
-        <a class="text-link" href="/categories/">
+        <a class="text-link" href={sitePath('/categories/')}>
           全部分类
         </a>
         {ancestors.map(({ name, href }) => (
           <>
             <span aria-hidden="true">/</span>
-            <a class="text-link" href={href}>
+            <a class="text-link" href={sitePath(href)}>
               {name}
             </a>
           </>

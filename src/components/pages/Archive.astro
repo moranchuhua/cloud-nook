@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/archive.css';
@@ -46,7 +47,7 @@ for (const post of posts) {
               {entries.map(({ post, monthDay }) => (
                 <li class="archive-entry">
                   <time datetime={post.data.date.toISOString()}>{monthDay}</time>
-                  <a href={contentPath('posts', post)}>
+                  <a href={sitePath(contentPath('posts', post))}>
                     {post.data.title}
                     {post.data.encrypted && <span class="post-lock">需密码</span>}
                   </a>

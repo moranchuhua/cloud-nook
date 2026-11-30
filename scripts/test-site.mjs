@@ -70,6 +70,8 @@ category: ["分类 / SiteTest?#", Web]
 ---
 
 An earlier article.
+
+![Fixture preview](/images/sunset-station.svg)
 `,
 );
 const pinnedContent = (title, date, pinned, ...levels) => `---
@@ -94,15 +96,17 @@ writeFileSync(unpinnedTagFixture, pinnedContent('Unpinned tag fixture', '1998-06
 
 // 使用独立输出目录，验证两种 SEO 模式，保留正常 dist 供开发者预览。
 try {
-  for (const [mode, site] of [
+  for (const [mode, site, base = ''] of [
     ['no-site', ''],
     ['with-site', 'https://example.com'],
+    ['with-base', 'https://example.com', '/blog'],
   ]) {
     const output = path.join(root, '.astro', `site-${mode}`);
     const env = {
       ...process.env,
       ASTRO_TELEMETRY_DISABLED: '1',
       SITE_TEST_EXPECT_SITE: site,
+      SITE_TEST_EXPECT_BASE: base,
       SITE_TEST_BUILD_DIR: output,
       SITE_TEST_ENCRYPTED_POST: path.basename(fixtureDir).toLowerCase(),
       SITE_TEST_PINNED_POST: path.basename(pinnedDir).toLowerCase(),
@@ -118,7 +122,7 @@ try {
         '--outDir',
         output,
       ],
-      ['--test', 'scripts/site.test.mjs'],
+      ['--test', ...(base ? ['--test-name-pattern=子路径部署'] : []), 'scripts/site.test.mjs'],
     ]) {
       // 直接调用 Node，避免 Windows 的 cmd 转义和 npm 子命令差异。
       const result = spawnSync(process.execPath, args, { cwd: root, env, stdio: 'inherit' });

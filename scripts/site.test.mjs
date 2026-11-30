@@ -36,6 +36,36 @@ function routeExists(route) {
   return existsSync(filename.endsWith('.html') ? filename : path.join(filename, 'index.html'));
 }
 
+test('子路径部署的页面、资源和 sitemap 使用相同前缀', (context) => {
+  const base = process.env.SITE_TEST_EXPECT_BASE;
+  if (!base) return context.skip('此构建发布在域名根目录');
+  for (const { route, html } of pages) {
+    for (const [, url] of html.matchAll(/(?:href|src)="(\/(?!\/)[^"]*)"/g)) {
+      const pathname = new URL(url, expectedSite).pathname;
+      assert.ok(pathname.startsWith(`${base}/`), `${route} → ${url}`);
+      const local = pathname.slice(base.length);
+      assert.ok(
+        existsSync(path.join(buildDirectory, decodeURIComponent(local))) || routeExists(local),
+        `${route} → ${url}`,
+      );
+    }
+    assert.ok(html.includes(`rel="canonical" href="${new URL(base + route, expectedSite)}"`));
+  }
+  const home = pages.find(({ route }) => route === '/').html;
+  assert.ok(home.includes(`href="${base}/favicon.svg"`));
+  assert.ok(home.includes(`href="${base}/" class="active" aria-current="page"`));
+  assert.ok(home.includes(`href="${base}/_astro/`));
+  assert.ok(home.includes(`src="${base}/_astro/`));
+  const sitemap = readFileSync(path.join(buildDirectory, 'sitemap.xml'), 'utf8');
+  assert.deepEqual(
+    [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => decodeURIComponent(url)).sort(),
+    pages
+      .filter(({ route }) => route !== '/404.html')
+      .map(({ route }) => `${expectedSite}${base}${route}`)
+      .sort(),
+  );
+});
+
 test('The build contains the Chinese pages and no English routes', () => {
   for (const route of [
     '/',

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 import '../styles/post-groups.css';
 
 interface Props {
@@ -11,7 +12,7 @@ const { categories } = Astro.props;
 <ul class="post-group-list" role="list">
   {categories.map(({ name, href, posts }) => (
     <li>
-      <a href={href}>
+      <a href={sitePath(href)}>
         <span>{name}</span>
         <small>{posts.length} 篇文章</small>
       </a>

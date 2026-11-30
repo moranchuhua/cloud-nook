@@ -124,7 +124,7 @@ const base = '';
 
 ### 静态托管
 
-使用 `npm run build` 构建，发布 `dist/`。托管平台需要支持将 `/posts/` 等目录路径映射到目录下的 `index.html`，并使用 `404.html` 作为错误页面。项目默认部署在域名根目录。部署到子路径时，需要配置 Astro 的 `base` 并调整站内以 `/` 开头的链接和资源路径。
+使用 `npm run build` 构建，发布 `dist/`。托管平台需要支持将 `/posts/` 等目录路径映射到目录下的 `index.html`，并使用 `404.html` 作为错误页面。项目默认部署在域名根目录。部署到 `/blog/` 时，把 Astro 的 `base` 设置为 `/blog`，再将 `dist/` 的内容发布到站点根目录下的 `blog/`。
 
 ### Docker
 

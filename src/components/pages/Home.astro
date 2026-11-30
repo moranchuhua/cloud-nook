@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import { profile } from '../../config/site';
 import { getCollection } from 'astro:content';
 import '../../styles/home.css';
@@ -34,11 +35,11 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
         这里记录平时遇到的问题，也记傍晚的云和过几天还会想起的小事。
       </p>
       <div class="hero-actions hero-enter">
-        <a href="/posts/" class="button primary">
+        <a href={sitePath('/posts/')} class="button primary">
           <Icon name="book" size={18} />
           浏览文章
         </a>
-        <a href="/about/" class="button secondary">
+        <a href={sitePath('/about/')} class="button secondary">
           <Icon name="person" size={18} />
           关于这个小站
         </a>
@@ -70,7 +71,7 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
             </span>
           </h2>
         </div>
-        <a href="/works/" class="text-link">
+        <a href={sitePath('/works/')} class="text-link">
           查看全部作品 <span aria-hidden="true">＋</span>
         </a>
       </div>
@@ -88,7 +89,7 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
             ✶
           </span>
         </h2>
-        <a href="/posts/" class="text-link">
+        <a href={sitePath('/posts/')} class="text-link">
           查看全部文章 <span aria-hidden="true">＋</span>
         </a>
       </div>

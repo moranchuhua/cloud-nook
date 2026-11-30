@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../utils/site-path';
 import { contentPath, formatPostDate } from '../../utils/content';
 import '../../styles/article.css';
 import '../../styles/image-preview.css';
@@ -42,13 +43,13 @@ const payload = post.data.encrypted
   <article class="container page-shell">
     <div class="article-top">
       <div class="breadcrumbs">
-        <a href="/">首页</a>
+        <a href={sitePath('/')}>首页</a>
         <span>/</span>
-        <a href="/posts/">文章列表</a>
+        <a href={sitePath('/posts/')}>文章列表</a>
         {categoryPath.map(({ name, href }) => (
           <>
             <span>/</span>
-            <a href={href}>{name}</a>
+            <a href={sitePath(href)}>{name}</a>
           </>
         ))}
         <span>/</span>
@@ -88,13 +89,13 @@ const payload = post.data.encrypted
         </div>
         <nav class="article-nav" aria-label="相邻文章">
           {prev && (
-            <a href={contentPath('posts', prev)}>
+            <a href={sitePath(contentPath('posts', prev))}>
               <span>上一篇</span>
               {prev.data.title}
             </a>
           )}
           {next && (
-            <a class="next" href={contentPath('posts', next)}>
+            <a class="next" href={sitePath(contentPath('posts', next))}>
               <span>下一篇</span>
               {next.data.title}
             </a>

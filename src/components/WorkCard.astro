@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../utils/site-path';
 import { contentPath } from '../utils/content';
 import '../styles/work-card.css';
 import type { CollectionEntry } from 'astro:content';
@@ -15,9 +16,9 @@ const { work, index = 0 } = Astro.props;
   data-category={work.data.category}
   style={`--card-color:${work.data.color};--delay:${index * 0.1}s`}
 >
-  <a class="work-card" href={contentPath('works', work)}>
+  <a class="work-card" href={sitePath(contentPath('works', work))}>
     <div class="work-cover">
-      <img src={work.data.cover} width="800" height="560" loading="lazy" alt="" />
+      <img src={sitePath(work.data.cover)} width="800" height="560" loading="lazy" alt="" />
       <span class="work-open">查看作品 ↗</span>
     </div>
     <div class="work-info">

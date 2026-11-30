@@ -7,12 +7,17 @@ import '../../styles/post-category-tree.css';
 import { buildPostCategoryIndex } from '../../utils/post-categories';
 
 const { roots } = await buildPostCategoryIndex(await getCollection('posts'));
+const description = '按分类浏览日常手记和技术教程。';
 ---
 
-<Layout title="文章分类" description="按分类浏览日常手记和技术教程。">
+<Layout title="文章分类" description={description}>
   <div class="container page-shell">
     <header class="page-header post-group-heading">
       <h1>文章分类</h1>
+      <p>{description}</p>
+      <span class="page-sticker" aria-hidden="true">
+        ▦
+      </span>
     </header>
     {roots.length ? (
       <nav class="post-category-tree-scroll" aria-label="文章分类树" tabindex="0">

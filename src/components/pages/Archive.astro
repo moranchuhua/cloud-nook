@@ -2,9 +2,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/archive.css';
+import '../../styles/post-groups.css';
 import '../../styles/post-row.css';
 import { contentPath, newestFirst } from '../../utils/content';
 
+const description = '按发布日期浏览文章。';
 const dateFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Shanghai',
   year: 'numeric',
@@ -26,10 +28,14 @@ for (const post of posts) {
 }
 ---
 
-<Layout title="文章归档" description="按发布日期浏览全部文章，时间以北京时间为准。">
+<Layout title="文章归档" description={description}>
   <div class="container page-shell">
-    <header class="page-header">
+    <header class="page-header post-group-heading">
       <h1>文章归档</h1>
+      <p>{description}</p>
+      <span class="page-sticker" aria-hidden="true">
+        ◷
+      </span>
     </header>
     {years.size ? (
       <div class="archive-timeline">

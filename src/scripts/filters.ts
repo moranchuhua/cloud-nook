@@ -38,6 +38,7 @@ export function initializeFilters({ on }: PageContext) {
 export function initializeSearch({ on }: PageContext) {
   const input = document.querySelector<HTMLInputElement>('#post-search');
   if (!input) return;
+  const folderSelect = document.querySelector<HTMLSelectElement>('#post-folder');
 
   const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-search]'), (element) => ({
     element,
@@ -48,21 +49,23 @@ export function initializeSearch({ on }: PageContext) {
 
   const search = () => {
     const query = input.value.trim().toLocaleLowerCase('zh-CN');
+    const folder = folderSelect?.value ?? '';
     let count = 0;
     let changed = false;
 
     rows.forEach(({ element, text }) => {
-      const hidden = !text.includes(query);
+      const hidden = !text.includes(query) || (folder !== '' && element.dataset.folder !== folder);
       if (setHidden(element, hidden)) changed = true;
       if (!hidden) count++;
     });
 
-    const message = `${query ? '找到' : '共'} ${count} 篇手记`;
+    const message = `${query || folder ? '找到' : '共'} ${count} 篇手记`;
     if (label && label.textContent !== message) label.textContent = message;
     if (empty) setHidden(empty, count > 0);
     if (changed) document.dispatchEvent(new Event('cloud:layout-change'));
   };
 
   on(input, 'input', search);
+  if (folderSelect) on(folderSelect, 'change', search);
   search();
 }

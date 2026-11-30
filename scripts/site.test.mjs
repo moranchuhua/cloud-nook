@@ -63,8 +63,8 @@ test('All local links and assets resolve', () => {
 
 test('Canonical links and sitemap reflect the configured domain', () => {
   const sitemap = readFileSync(path.join(buildDirectory, 'sitemap.xml'), 'utf8');
-  const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(
-    (match) => new URL(match[1]).pathname,
+  const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) =>
+    decodeURIComponent(new URL(match[1]).pathname),
   );
 
   for (const page of pages) {
@@ -81,7 +81,7 @@ test('Canonical links and sitemap reflect the configured domain', () => {
     }
     if (!canonical) continue;
 
-    assert.equal(new URL(canonical.href).pathname, page.route);
+    assert.equal(decodeURIComponent(new URL(canonical.href).pathname), page.route);
     if (page.route !== '/404.html')
       assert.ok(locations.includes(page.route), `Missing sitemap URL: ${page.route}`);
   }

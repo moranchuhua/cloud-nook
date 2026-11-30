@@ -5,14 +5,16 @@ import { formatPostDay, formatPostMonth } from '../utils/content';
 import type { CollectionEntry } from 'astro:content';
 interface Props {
   post: CollectionEntry<'posts'>;
+  folder?: string;
 }
-const { post } = Astro.props;
+const { post, folder } = Astro.props;
 ---
 
 <a
   class="post-row"
   href={contentPath('posts', post)}
   data-reveal
+  data-folder={folder === undefined ? undefined : `/${folder}`}
   data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}
 >
   <div class="post-date">

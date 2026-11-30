@@ -7,6 +7,13 @@ import Layout from '../../layouts/Layout.astro';
 import PostRow from '../PostRow.astro';
 import Icon from '../Icon.astro';
 const posts = (await getCollection('posts')).sort(newestFirst);
+const postEntries = posts.map((post) => ({
+  post,
+  folder: post.filePath?.match(/^src\/content\/posts\/(.+)\/[^/]+$/)?.[1] ?? '',
+}));
+const folders = Array.from(new Set(postEntries.map(({ folder }) => folder))).sort((a, b) =>
+  a.localeCompare(b, 'zh-CN'),
+);
 ---
 
 <Layout title="日常手记" description="创作过程、代码笔记与生活碎片，寄给日常的一封封信。">
@@ -29,12 +36,23 @@ const posts = (await getCollection('posts')).sort(newestFirst);
         autocomplete="off"
       />
     </label>
+    {folders.some(Boolean) && (
+      <label class="post-folder">
+        文章目录
+        <select id="post-folder">
+          <option value="">全部文章</option>
+          {folders.map((folder) => (
+            <option value={`/${folder}`}>{folder || '根目录'}</option>
+          ))}
+        </select>
+      </label>
+    )}
     <p class="result-count" aria-live="polite" id="search-count">
       共 {posts.length} 篇手记
     </p>
     <div class="post-list" style="margin-top:16px">
-      {posts.map((post) => (
-        <PostRow post={post} />
+      {postEntries.map(({ post, folder }) => (
+        <PostRow post={post} folder={folder} />
       ))}
     </div>
     <p id="search-empty" class="empty-state" hidden>

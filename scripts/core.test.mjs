@@ -143,3 +143,29 @@ test('搜索保留匹配与空状态，结果相同的关键词不会通知布�
   assert.equal(count.textContent, '共 2 篇手记');
   assert.equal(page.changes(), 3);
 });
+
+test('文章目录筛选与关键词搜索同时生效', (t) => {
+  const input = Object.assign(new EventTarget(), { value: '构建' });
+  const folder = Object.assign(new EventTarget(), { value: '' });
+  const rows = [
+    { hidden: false, dataset: { search: '构建应用', folder: '/' } },
+    { hidden: false, dataset: { search: '构建镜像', folder: '/持续集成' } },
+    { hidden: false, dataset: { search: '部署应用', folder: '/持续集成' } },
+  ];
+  const count = { textContent: '' };
+  const page = mockListDocument(
+    t,
+    { '#post-search': [input], '#post-folder': [folder], '[data-search]': rows },
+    { 'search-count': count },
+  );
+
+  initializeSearch(page);
+  assert.equal(count.textContent, '找到 2 篇手记');
+  folder.value = '/持续集成';
+  folder.dispatchEvent(new Event('change'));
+  assert.deepEqual(
+    rows.map((row) => row.hidden),
+    [true, false, true],
+  );
+  assert.equal(count.textContent, '找到 1 篇手记');
+});

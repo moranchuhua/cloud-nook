@@ -39,6 +39,7 @@
     border-radius: 8px;
     background: var(--surface);
     overflow-wrap: anywhere;
+    font-size: var(--font-control);
   }
 
   .post-category-tree > li > a:hover {
@@ -53,6 +54,7 @@
   .post-category-tree small {
     color: var(--muted);
     white-space: nowrap;
+    font-size: var(--font-meta);
   }
 
   /* 父节点接到子列表中线，子列表的竖线贯穿首末子节点的中心。 */

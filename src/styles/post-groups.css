@@ -22,6 +22,7 @@
     border-radius: 8px;
     background: var(--surface);
     overflow-wrap: anywhere;
+    font-size: var(--font-meta);
   }
   .post-group-list a:hover {
     border-color: var(--accent);
@@ -30,18 +31,23 @@
   .post-group-list small {
     color: var(--muted);
     white-space: nowrap;
+    font-size: inherit;
   }
   .post-group-heading:has(.page-sticker) {
     padding-inline-end: 90px;
-  }
-  .post-group-heading h1 {
-    overflow-wrap: anywhere;
   }
   .post-category-path {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 8px;
+    overflow-wrap: anywhere;
+    font-size: var(--font-meta);
+  }
+  .post-group-heading > .text-link,
+  .post-category-path .text-link {
+    font-size: var(--font-meta);
+    white-space: normal;
     overflow-wrap: anywhere;
   }
   .post-category-children {

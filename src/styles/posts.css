@@ -19,7 +19,7 @@
     background: transparent;
     width: 100%;
     color: var(--ink);
-    font-size: 14px;
+    min-width: 0;
   }
   .search-box:focus-within {
     outline: 2px solid var(--accent);
@@ -32,6 +32,7 @@
     gap: 8px 12px;
     margin-bottom: 16px;
     color: var(--muted);
+    font-size: var(--font-control);
   }
   .post-folder select {
     width: min(100%, 280px);
@@ -40,13 +41,5 @@
     border-radius: 8px;
     background: var(--surface);
     color: var(--ink);
-    font: inherit;
-  }
-}
-@layer responsive {
-  @media (max-width: 760px) {
-    .search-box input {
-      font-size: 13px;
-    }
   }
 }

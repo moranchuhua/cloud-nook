@@ -18,15 +18,14 @@
     text-align: center;
   }
   .post-date strong {
-    font-family: Georgia, serif;
-    font-size: 30px;
+    font-size: var(--font-meta);
     line-height: 1.2;
     display: block;
-    font-weight: 400;
+    font-weight: 600;
     color: var(--accent);
   }
   .post-date span {
-    font-size: 9px;
+    font-size: var(--font-meta);
     color: var(--muted);
     white-space: nowrap;
     letter-spacing: 1px;
@@ -34,28 +33,26 @@
   .post-info {
     flex: 1;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   .post-info h3 {
-    font-family: var(--serif);
-    font-size: 18px;
+    font-size: var(--font-item-title);
     letter-spacing: 0.5px;
     margin: 0 0 4px;
   }
   .post-info .eyebrow {
     display: block;
     margin: 0 0 7px;
-    font-size: 9px;
     letter-spacing: 1px;
-    overflow-wrap: anywhere;
   }
   .post-info p {
     color: var(--muted);
-    font-size: 14px;
+    font-size: var(--font-description);
   }
   .post-lock {
     color: var(--muted);
     font-family: var(--sans);
-    font-size: 12px;
+    font-size: var(--font-meta);
     font-weight: 400;
     white-space: nowrap;
   }
@@ -67,7 +64,7 @@
     border-radius: 999px;
     color: var(--accent);
     font-family: var(--sans);
-    font-size: 10px;
+    font-size: var(--font-meta);
     font-weight: 400;
     letter-spacing: 1px;
     line-height: 1.7;
@@ -89,12 +86,6 @@
   .list-page .post-date {
     width: 90px;
   }
-  .list-page .post-info h3 {
-    font-size: 22px;
-  }
-  .list-page .post-info p {
-    font-size: 14px;
-  }
 }
 @layer responsive {
   @media (max-width: 760px) {
@@ -105,19 +96,13 @@
     .post-date {
       width: 51px;
     }
-    .post-date strong {
-      font-size: 27px;
-    }
+
     .post-date span {
-      font-size: 8px;
       letter-spacing: 0;
     }
-    .post-info h3 {
-      font-size: 16px;
-    }
+
     .post-info p {
       line-height: 1.9;
-      font-size: 13px;
     }
     .post-arrow {
       font-size: 18px;
@@ -125,7 +110,6 @@
     }
     .post-pin {
       margin-inline-end: 6px;
-      font-size: 9px;
       letter-spacing: 0.5px;
     }
     .list-page .post-row {
@@ -133,12 +117,6 @@
     }
     .list-page .post-date {
       width: 54px;
-    }
-    .list-page .post-info h3 {
-      font-size: 17px;
-    }
-    .list-page .post-info p {
-      font-size: 12px;
     }
   }
 }

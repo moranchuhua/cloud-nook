@@ -13,7 +13,7 @@
   }
   .archive-year h2 {
     color: var(--accent);
-    font-size: 24px;
+    font-size: var(--font-heading-2);
     margin-block-end: 8px;
   }
   .archive-entries {
@@ -41,12 +41,14 @@
   }
   .archive-entry time {
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--font-meta);
     font-variant-numeric: tabular-nums;
   }
   .archive-entry a {
     justify-self: start;
     overflow-wrap: anywhere;
+    font-size: var(--font-item-title);
+    font-family: var(--serif);
   }
   .archive-entry a:hover {
     color: var(--accent);

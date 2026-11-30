@@ -15,8 +15,28 @@
     --line: #dfe8ef;
     --soft: #edf4f9;
     --shadow: 0 16px 50px #456a8c0c;
-    --serif: 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+    --serif: 'Noto Serif SC', 'Songti SC', 'SimSun', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
     --sans: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+    --font-control: 0.9375rem;
+    --font-meta: 0.8125rem;
+    --font-description: 1rem;
+    --font-prose: 1.125rem;
+    --font-item-title: 1.25rem;
+    --font-page-title: 2.5rem;
+    --font-heading-2: 1.75rem;
+    --font-heading-3: 1.375rem;
+    --font-code: 0.875rem;
+
+    @media (max-width: 760px) {
+      --font-control: 0.875rem;
+      --font-meta: 0.75rem;
+      --font-description: 0.9375rem;
+      --font-prose: 1.0625rem;
+      --font-item-title: 1.125rem;
+      --font-page-title: clamp(1.875rem, calc(1.75rem + 0.625vw), 2.125rem);
+      --font-heading-2: 1.5rem;
+      --font-heading-3: 1.25rem;
+    }
   }
   :root[data-theme='dark'] {
     color-scheme: dark;
@@ -43,7 +63,7 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--sans);
-    font-size: 16px;
+    font-size: var(--font-description);
     line-height: 1.8;
     transition:
       background 0.5s,
@@ -63,8 +83,12 @@
     text-decoration: none;
   }
   button,
-  input {
-    font: inherit;
+  input,
+  select,
+  textarea {
+    font-family: var(--sans);
+    font-size: var(--font-control);
+    line-height: inherit;
   }
   button {
     cursor: pointer;
@@ -94,9 +118,18 @@
     line-height: 1.5;
   }
   h1,
-  h2 {
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--serif);
     font-weight: 600;
+  }
+  h1 {
+    font-size: var(--font-page-title);
+    letter-spacing: 0.02em;
+    overflow-wrap: anywhere;
   }
   ::selection {
     background: #b5d9ef;
@@ -116,7 +149,7 @@
   }
   .eyebrow {
     font-family: var(--sans);
-    font-size: 11px;
+    font-size: var(--font-meta);
     letter-spacing: 2px;
     color: var(--muted);
     font-weight: 500;
@@ -136,7 +169,6 @@
       width: calc(100% - 40px);
     }
     .eyebrow {
-      font-size: 9px;
       letter-spacing: 1.3px;
     }
   }

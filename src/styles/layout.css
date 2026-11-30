@@ -8,6 +8,7 @@
     padding: 10px 20px;
     background: var(--surface);
     z-index: 100;
+    font-size: var(--font-control);
   }
   .skip-link:focus {
     top: 8px;
@@ -67,10 +68,11 @@
     align-items: center;
   }
   .site-header nav a {
-    font-size: 14px;
+    font-size: var(--font-control);
     position: relative;
     padding: 12px 0;
     color: var(--muted);
+    white-space: nowrap;
   }
   .site-header nav a.active,
   .site-header nav a:hover {
@@ -124,7 +126,7 @@
     align-items: start;
     justify-content: space-between;
     padding-block: 35px 40px;
-    font-size: 11px;
+    font-size: var(--font-meta);
     color: var(--muted);
     gap: 30px;
   }
@@ -133,23 +135,21 @@
     align-items: center;
     gap: 9px;
     color: var(--ink);
-    font-family: var(--serif);
-    font-size: 15px;
     letter-spacing: 1px;
   }
   .footer-right {
     text-align: right;
-    font-size: 11px;
     display: grid;
     gap: 5px;
   }
   .footer-right small {
-    font-size: 10px;
+    font-size: inherit;
   }
   .socials {
     display: flex;
     gap: 18px;
     justify-content: flex-end;
+    flex-wrap: wrap;
   }
   .socials a {
     border-bottom: 1px solid var(--line);
@@ -210,10 +210,9 @@
       height: 32px;
       margin: 0;
       justify-content: center;
-      gap: clamp(10px, 4vw, 30px);
+      gap: clamp(0.25rem, 2.5vw, 1.875rem);
     }
     .site-header nav a {
-      font-size: 12px;
       padding: 2px 0 8px;
     }
     .site-header nav a.active:after {

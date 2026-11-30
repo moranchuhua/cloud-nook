@@ -14,7 +14,9 @@
     padding: 7px 19px;
     background: transparent;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--font-control);
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
   }
   .filter-button[aria-pressed='true'] {
     background: var(--ink);
@@ -29,7 +31,6 @@
       margin: 20px 0 25px;
     }
     .filter-button {
-      font-size: 12px;
       padding: 6px 14px;
     }
   }

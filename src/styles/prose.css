@@ -2,12 +2,13 @@
 
 @layer components {
   .prose {
-    font-size: 16px;
-    line-height: 2.1;
+    font-size: var(--font-prose);
+    line-height: 1.85;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   .prose h2 {
-    font-size: 26px;
+    font-size: var(--font-heading-2);
     margin: 40px 0 18px;
     scroll-margin-top: 30px;
   }
@@ -15,11 +16,11 @@
     margin-top: 0;
   }
   .prose h3 {
-    font-size: 20px;
+    font-size: var(--font-heading-3);
     margin: 28px 0 14px;
   }
   .prose p {
-    margin: 0 0 21px;
+    margin: 0 0 1.2em;
   }
   .prose ul,
   .prose ol {
@@ -50,10 +51,12 @@
     border: 1px solid var(--line);
     border-radius: 8px;
     overflow-x: auto;
-    font-size: 13px;
+    font-family: 'Cascadia Mono', 'SFMono-Regular', Consolas, Menlo, 'Liberation Mono', monospace;
+    font-size: var(--font-code);
     line-height: 1.8;
     max-width: 100%;
     background: var(--soft);
+    overflow-wrap: normal;
   }
   [data-theme='dark'] .prose pre {
     background: #202c40;
@@ -67,6 +70,7 @@
     color: var(--shiki-dark);
   }
   .prose pre code {
+    font-family: inherit;
     padding: 0;
     background: none;
     color: inherit;
@@ -93,7 +97,7 @@
   .prose table {
     border-collapse: collapse;
     width: 100%;
-    font-size: 14px;
+    font-size: var(--font-description);
   }
   .prose table + table {
     margin-block-start: 20px;
@@ -106,19 +110,8 @@
 }
 @layer responsive {
   @media (max-width: 760px) {
-    .prose {
-      font-size: 15px;
-      line-height: 2;
-    }
-    .prose h2 {
-      font-size: 23px;
-    }
-    .prose h3 {
-      font-size: 19px;
-    }
     .prose pre {
       padding: 17px;
-      font-size: 12px;
     }
   }
 }

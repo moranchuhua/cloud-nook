@@ -8,7 +8,7 @@
     gap: 9px;
     padding: 12px 21px;
     border-radius: 7px;
-    font-size: 13px;
+    font-size: var(--font-control);
     letter-spacing: 1px;
     position: relative;
     overflow: hidden;
@@ -45,7 +45,7 @@
     color: var(--ink);
   }
   .text-link {
-    font-size: 12px;
+    font-size: var(--font-control);
     display: inline-flex;
     align-items: center;
     gap: 20px;
@@ -76,11 +76,12 @@
     margin-top: 17px;
   }
   .tags span {
-    font-size: 10px;
+    font-size: var(--font-meta);
     color: var(--muted);
     padding: 2px 7px;
     background: var(--soft);
     border-radius: 3px;
+    overflow-wrap: anywhere;
   }
   .post-list {
     border-top: 1px solid var(--line);
@@ -92,13 +93,11 @@
     position: relative;
   }
   .page-header h1 {
-    font-size: 43px;
-    letter-spacing: 3px;
     margin: 10px 0 15px;
   }
   .page-header p {
     color: var(--muted);
-    font-size: 14px;
+    font-size: var(--font-description);
     max-width: 600px;
   }
   .page-sticker {
@@ -118,7 +117,7 @@
   }
   .result-count {
     margin-left: auto;
-    font-size: 12px;
+    font-size: var(--font-meta);
     color: var(--muted);
   }
   .empty-state {
@@ -135,32 +134,25 @@
   }
   @media (max-width: 760px) {
     .button {
-      font-size: 12px;
       padding: 11px 15px;
       gap: 7px;
     }
     .text-link {
-      font-size: 11px;
       gap: 8px;
     }
     .works-grid {
       grid-template-columns: 1fr;
       gap: 25px;
     }
-    .tags span {
-      font-size: 11px;
-    }
+
     .page-header {
       padding: 43px 0 30px;
       margin-bottom: 23px;
     }
     .page-header h1 {
-      font-size: 33px;
-      letter-spacing: 2px;
       margin: 10px 0;
     }
     .page-header p {
-      font-size: 13px;
       padding-right: 20px;
     }
     .page-sticker {
@@ -169,7 +161,6 @@
       right: 10px;
     }
     .result-count {
-      font-size: 11px;
       flex-basis: 100%;
       margin-top: 6px;
     }

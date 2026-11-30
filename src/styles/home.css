@@ -12,7 +12,7 @@
     padding-top: 103px;
   }
   .hero-kicker {
-    font-size: 12px;
+    font-size: var(--font-meta);
     letter-spacing: 2px;
     color: #55738e;
     display: flex;
@@ -25,9 +25,9 @@
     background: #8aafc8;
   }
   .hero h1 {
-    font-size: clamp(43px, 4.3vw, 63px);
-    line-height: 1.55;
-    letter-spacing: 4px;
+    font-size: clamp(2.6875rem, 4.3vw, 3.9375rem);
+    line-height: 1.4;
+    letter-spacing: 0.04em;
     margin-top: 24px;
     font-weight: 600;
     position: relative;
@@ -63,7 +63,7 @@
     line-height: 2.1;
     color: #61738a;
     letter-spacing: 0.8px;
-    font-size: 16px;
+    font-size: var(--font-description);
   }
   .tiny-wave {
     color: #b7a6bc;
@@ -71,6 +71,7 @@
   }
   .hero-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 16px;
     margin-top: 29px;
   }
@@ -82,7 +83,7 @@
     display: flex;
     align-items: center;
     gap: 17px;
-    font-size: 10px;
+    font-size: var(--font-meta);
     color: var(--muted);
     white-space: nowrap;
     letter-spacing: 1px;
@@ -124,7 +125,7 @@
     white-space: nowrap;
   }
   .status-title strong {
-    font-size: 13px;
+    font-size: var(--font-meta);
     font-weight: 500;
   }
   .status-dot {
@@ -138,7 +139,7 @@
     color: var(--muted);
     border-left: 1px solid var(--line);
     padding-left: 25px;
-    font-size: 14px;
+    font-size: var(--font-description);
   }
   .status-flower {
     font-size: 28px;
@@ -206,7 +207,6 @@
   }
   .hello-banner .button {
     margin-left: auto;
-    font-size: 12px;
   }
   [data-theme='dark'] .hero-kicker,
   [data-theme='dark'] .hero-intro {
@@ -233,7 +233,7 @@
       padding-top: 130px;
     }
     .hero h1 {
-      font-size: 68px;
+      font-size: 4.25rem;
     }
   }
   @media (max-width: 1050px) {
@@ -244,7 +244,7 @@
       padding-top: 100px;
     }
     .hero h1 {
-      font-size: 48px;
+      font-size: 3rem;
     }
     .journal-section {
       gap: 35px;
@@ -265,13 +265,10 @@
       padding-top: 46px;
     }
     .hero-kicker {
-      font-size: 10px;
       letter-spacing: 1px;
     }
     .hero h1 {
-      font-size: clamp(31px, 10vw, 39px);
-      line-height: 1.65;
-      letter-spacing: 2px;
+      font-size: clamp(1.9375rem, 10vw, 2.4375rem);
       margin-top: 20px;
     }
     .hero h1 em {
@@ -284,7 +281,6 @@
     .hero-intro {
       line-height: 2.1;
       margin-top: 24px;
-      font-size: 14px;
     }
     .hero-actions {
       gap: 10px;
@@ -293,9 +289,6 @@
     .hero-bottom {
       bottom: 12px;
       gap: 12px;
-    }
-    .hero-bottom span:last-child {
-      font-size: 9px;
     }
 
     .home-body {
@@ -310,15 +303,12 @@
     .status-title {
       width: 100%;
     }
-    .status-title strong {
-      font-size: 12px;
-    }
+
     .status-strip p {
       padding: 0;
       border: 0;
       line-height: 1.9;
       padding-right: 13px;
-      font-size: 13px;
     }
     .status-flower {
       position: absolute;

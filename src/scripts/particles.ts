@@ -1,8 +1,8 @@
-import type { Container, ISourceOptions } from '@tsparticles/engine';
+import type { Container, Engine, ISourceOptions } from '@tsparticles/engine';
 import { effects } from '../config/site';
 import type { EffectsContext } from './lifecycle';
 
-let enginePromise: Promise<typeof import('@tsparticles/engine').tsParticles> | undefined;
+let enginePromise: Promise<Engine> | undefined;
 
 function loadEngine() {
   return (enginePromise ??= Promise.all([
@@ -10,8 +10,12 @@ function loadEngine() {
     import('@tsparticles/slim'),
   ])
     .then(async ([{ tsParticles }, { loadSlim }]) => {
-      await loadSlim(tsParticles);
-      return tsParticles;
+      // 4.6 的入口只导出共享实例，它的插件注册可能已被其他脚本关闭。
+      const ParticleEngine = tsParticles.constructor as new () => Engine;
+      const engine = new ParticleEngine();
+      await loadSlim(engine);
+      await engine.init();
+      return engine;
     })
     .catch((error: unknown) => {
       enginePromise = undefined;

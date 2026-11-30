@@ -9,13 +9,18 @@ const common = z.object({
 });
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
-  schema: common.extend({
-    encrypted: z.boolean().default(false),
-    passwordKey: z
-      .string()
-      .regex(/^(?!PUBLIC_)[A-Z_][A-Z0-9_]*$/)
-      .optional(),
-  }),
+  schema: common
+    .extend({
+      encrypted: z.boolean().default(false),
+      password: z
+        .string()
+        .refine((value) => value.trim().length > 0, '密码不能为空')
+        .optional(),
+    })
+    .refine(({ encrypted, password }) => encrypted || password === undefined, {
+      path: ['password'],
+      message: '设置 password 时必须启用 encrypted: true',
+    }),
 });
 const works = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/works' }),

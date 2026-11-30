@@ -9,11 +9,11 @@ function toBase64(bytes: Uint8Array) {
 
 export async function encryptPost(
   id: string,
-  passwordKey = 'POSTS_PASSWORD',
+  inlinePassword: string | undefined,
   render: () => Promise<Record<'body' | 'toc', string>>,
 ) {
-  const password = getSecret(passwordKey);
-  if (!password?.trim()) throw new Error(`加密文章 ${id} 缺少环境变量 ${passwordKey}。`);
+  const password = inlinePassword ?? getSecret('POSTS_PASSWORD');
+  if (!password?.trim()) throw new Error(`加密文章 ${id} 缺少环境变量 POSTS_PASSWORD。`);
 
   const content = await render();
   if (/<(?:script|astro-island|astro-server-island)\b/i.test(content.body)) {

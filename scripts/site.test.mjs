@@ -104,30 +104,42 @@ test('受保护的正文、目录和密码不出现在发布文件中，正确�
   const fixture = process.env.SITE_TEST_ENCRYPTED_POST;
   if (!fixture) return context.skip('需要通过 npm run test:site 生成加密样例');
 
-  const password = process.env.POST_PASSWORD_SITE_TEST;
+  const password = process.env.POSTS_PASSWORD;
+  const inlinePassword = process.env.SITE_TEST_INLINE_POST_PASSWORD;
   assert.ok(password);
+  assert.ok(inlinePassword);
   for (const entry of readdirSync(buildDirectory, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
     const filename = path.join(entry.parentPath, entry.name);
     const data = readFileSync(filename);
-    for (const secret of ['PrivateBodySiteTest', 'PrivateHeadingSiteTest', password]) {
+    for (const secret of [
+      'PrivateBodySiteTest',
+      'PrivateHeadingSiteTest',
+      password,
+      inlinePassword,
+    ]) {
       assert.ok(!data.includes(secret), `明文出现在 ${filename}`);
     }
   }
 
-  const page = pages.find(({ route }) => route === `/posts/${fixture}/locked/`);
-  assert.ok(page);
-  assert.match(page.html, /data-post-unlock/);
-  const payload = page.html.match(/<script[^>]*data-post-payload[^>]*>([^<]+)<\/script>/);
-  assert.ok(payload);
-  const { salt, iv, ciphertext } = JSON.parse(payload[1]);
-  const key = pbkdf2Sync(password, Buffer.from(salt, 'base64'), 600_000, 32, 'sha256');
-  const data = Buffer.from(ciphertext, 'base64');
-  const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64'));
-  decipher.setAuthTag(data.subarray(-16));
-  const decrypted = JSON.parse(
-    Buffer.concat([decipher.update(data.subarray(0, -16)), decipher.final()]).toString('utf8'),
-  );
-  assert.match(decrypted.body, /<small>PrivateBodySiteTest<\/small>/);
-  assert.match(decrypted.toc, /<a href="#privateheadingsitetest">PrivateHeadingSiteTest<\/a>/);
+  for (const [slug, expectedPassword] of [
+    ['shared', password],
+    ['inline', inlinePassword],
+  ]) {
+    const page = pages.find(({ route }) => route === `/posts/${fixture}/${slug}/`);
+    assert.ok(page);
+    assert.match(page.html, /data-post-unlock/);
+    const payload = page.html.match(/<script[^>]*data-post-payload[^>]*>([^<]+)<\/script>/);
+    assert.ok(payload);
+    const { salt, iv, ciphertext } = JSON.parse(payload[1]);
+    const key = pbkdf2Sync(expectedPassword, Buffer.from(salt, 'base64'), 600_000, 32, 'sha256');
+    const data = Buffer.from(ciphertext, 'base64');
+    const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64'));
+    decipher.setAuthTag(data.subarray(-16));
+    const decrypted = JSON.parse(
+      Buffer.concat([decipher.update(data.subarray(0, -16)), decipher.final()]).toString('utf8'),
+    );
+    assert.match(decrypted.body, /<small>PrivateBodySiteTest<\/small>/);
+    assert.match(decrypted.toc, /<a href="#privateheadingsitetest">PrivateHeadingSiteTest<\/a>/);
+  }
 });

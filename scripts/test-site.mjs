@@ -5,22 +5,25 @@ import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixtureDir = mkdtempSync(path.join(root, 'src', 'content', 'posts', 'encryption-test-'));
-const fixture = path.join(fixtureDir, 'locked.mdx');
-writeFileSync(
-  fixture,
-  `---
+const fixture = path.join(fixtureDir, 'shared.mdx');
+const inlineFixture = path.join(fixtureDir, 'inline.mdx');
+const inlinePassword = '00048162872105046925';
+const fixtureContent = `---
 title: Password-protected article fixture
 description: Public description of the fixture
 date: 2000-01-01
 tags: []
 encrypted: true
-passwordKey: POST_PASSWORD_SITE_TEST
 ---
 
 ## PrivateHeadingSiteTest
 
 <small>PrivateBodySiteTest</small>
-`,
+`;
+writeFileSync(fixture, fixtureContent);
+writeFileSync(
+  inlineFixture,
+  fixtureContent.replace('encrypted: true\n', `encrypted: true\npassword: '${inlinePassword}'\n`),
 );
 
 // 使用独立输出目录，验证两种 SEO 模式，保留正常 dist 供开发者预览。
@@ -36,7 +39,8 @@ try {
       SITE_TEST_EXPECT_SITE: site,
       SITE_TEST_BUILD_DIR: output,
       SITE_TEST_ENCRYPTED_POST: path.basename(fixtureDir).toLowerCase(),
-      POST_PASSWORD_SITE_TEST: 'SiteTest-Passphrase-f4237850b3f9',
+      SITE_TEST_INLINE_POST_PASSWORD: inlinePassword,
+      POSTS_PASSWORD: 'SiteTest-Passphrase-f4237850b3f9',
     };
     for (const args of [
       [
@@ -61,5 +65,6 @@ try {
   }
 } finally {
   unlinkSync(fixture);
+  unlinkSync(inlineFixture);
   rmdirSync(fixtureDir);
 }

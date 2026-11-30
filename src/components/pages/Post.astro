@@ -21,7 +21,7 @@ const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 const payload = post.data.encrypted
-  ? await encryptPost(post.id, post.data.passwordKey, async () => {
+  ? await encryptPost(post.id, post.data.password, async () => {
       const renderers = await loadRenderers([getContainerRenderer()]);
       const container = await AstroContainer.create({ renderers });
       const options = { request: Astro.request };

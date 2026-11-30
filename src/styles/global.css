@@ -4,6 +4,8 @@
   :root {
     color-scheme: light;
     --bg: #f7faff;
+    --site-background-image: url('/images/background.jpg') center / cover no-repeat;
+    --site-background-opacity: 0.2;
     --surface: #fff;
     --ink: #29364b;
     --muted: #63748a;
@@ -46,6 +48,15 @@
     transition:
       background 0.5s,
       color 0.5s;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: var(--site-background-image);
+    opacity: var(--site-background-opacity);
   }
   a {
     color: inherit;

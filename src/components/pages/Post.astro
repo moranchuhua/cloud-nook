@@ -1,6 +1,7 @@
 ---
 import { contentPath, formatPostDate } from '../../utils/content';
 import '../../styles/article.css';
+import '../../styles/image-preview.css';
 import '../../styles/prose.css';
 import { render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
@@ -74,4 +75,15 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.
       )}
     </div>
   </article>
+  <dialog id="image-preview" class="image-preview" aria-label="图片预览">
+    <div>
+      <button type="button" autofocus>
+        关闭
+      </button>
+      <img alt="" hidden />
+      <p role="status" hidden>
+        图片加载失败
+      </p>
+    </div>
+  </dialog>
 </Layout>

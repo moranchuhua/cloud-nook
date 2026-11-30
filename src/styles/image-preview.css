@@ -1,0 +1,55 @@
+@import './layers.css';
+
+@layer components {
+  .image-preview-trigger {
+    display: block;
+    inline-size: 100%;
+    margin-block: 25px;
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: 9px;
+    cursor: zoom-in;
+  }
+  .prose .image-preview-trigger img {
+    margin: 0;
+  }
+  html:has(.image-preview[open]) {
+    overflow: hidden;
+  }
+  .image-preview[open] {
+    display: grid;
+    place-items: center;
+    inset: 0 auto auto 0;
+    inline-size: 100dvw;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 1rem;
+    border: 0;
+    background: none;
+    color: #fff;
+  }
+  .image-preview::backdrop {
+    background: #101827e8;
+  }
+  .image-preview > div {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .image-preview button {
+    display: block;
+    min-block-size: 44px;
+    margin: 0 0 8px auto;
+    padding-inline: 14px;
+    border: 1px solid #fff8;
+    border-radius: 8px;
+    background: #202c40;
+  }
+  .image-preview img {
+    max-inline-size: 100%;
+    max-block-size: calc(100dvh - 84px);
+    object-fit: contain;
+  }
+}

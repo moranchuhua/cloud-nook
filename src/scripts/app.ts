@@ -1,5 +1,6 @@
 import { initializeDialog } from './dialog';
 import { initializeFilters, initializeSearch } from './filters';
+import { initializeImagePreview } from './image-preview';
 import { initializeParticles } from './particles';
 import { initializePointerEffects } from './pointer';
 import { initializeReading } from './reading';
@@ -46,6 +47,7 @@ document.addEventListener('astro:page-load', () => {
   initializeDialog(page);
   initializeFilters(page);
   initializeSearch(page);
+  initializeImagePreview(page);
   initializeReading(page);
   initializeEffects();
   page.on(reduced, 'change', initializeEffects);

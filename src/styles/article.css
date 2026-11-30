@@ -95,7 +95,7 @@
     top: 35px;
     border-left: 1px solid var(--line);
     padding-left: 22px;
-    font-size: 12px;
+    font-size: 15px;
   }
   .toc h2 {
     font-family: var(--sans);
@@ -115,7 +115,7 @@
   }
   .toc .toc-sub {
     padding-left: 12px;
-    font-size: 11px;
+    font-size: 14px;
   }
   .article-cover {
     width: 100%;

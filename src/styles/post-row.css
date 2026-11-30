@@ -33,16 +33,20 @@
   }
   .post-info {
     flex: 1;
-  }
-  .post-info .eyebrow {
-    font-size: 9px;
-    letter-spacing: 1px;
+    min-width: 0;
   }
   .post-info h3 {
     font-family: var(--serif);
     font-size: 18px;
     letter-spacing: 0.5px;
-    margin: 4px 0 7px;
+    margin: 0 0 4px;
+  }
+  .post-info .eyebrow {
+    display: block;
+    margin: 0 0 7px;
+    font-size: 9px;
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
   }
   .post-info p {
     color: var(--muted);

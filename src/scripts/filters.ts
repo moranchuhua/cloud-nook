@@ -1,21 +1,36 @@
 import type { PageContext } from './lifecycle';
 
+function setHidden(element: HTMLElement, hidden: boolean): boolean {
+  if (element.hidden === hidden) return false;
+  element.hidden = hidden;
+  return true;
+}
+
 export function initializeFilters({ on }: PageContext) {
   const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const cards = document.querySelectorAll<HTMLElement>('#work-grid .work-card');
+  if (!filters.length) return;
+  const cards = document.querySelectorAll<HTMLElement>('#work-grid .work-card-item');
+  const countNode = document.getElementById('work-count');
+
   filters.forEach((button) =>
     on(button, 'click', () => {
-      filters.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      let count = 0;
-      cards.forEach((card) => {
-        card.hidden =
-          button.dataset.filter !== '' && card.dataset.category !== button.dataset.filter;
-        if (!card.hidden) count++;
+      filters.forEach((filter) => {
+        const pressed = String(filter === button);
+        if (filter.getAttribute('aria-pressed') !== pressed)
+          filter.setAttribute('aria-pressed', pressed);
       });
-      const countNode = document.getElementById('work-count');
-      if (countNode) countNode.textContent = String(count);
+      let count = 0;
+      let changed = false;
+      const category = button.dataset.filter;
+      cards.forEach((card) => {
+        const hidden = category !== '' && card.dataset.category !== category;
+        if (setHidden(card, hidden)) changed = true;
+        if (!hidden) count++;
+      });
+      if (countNode && countNode.textContent !== String(count))
+        countNode.textContent = String(count);
       // 只通知布局变化；是否刷新动画由按需加载的动画模块决定。
-      document.dispatchEvent(new Event('cloud:layout-change'));
+      if (changed) document.dispatchEvent(new Event('cloud:layout-change'));
     }),
   );
 }
@@ -38,15 +53,13 @@ export function initializeSearch({ on }: PageContext) {
 
     rows.forEach(({ element, text }) => {
       const hidden = !text.includes(query);
-      if (element.hidden !== hidden) {
-        element.hidden = hidden;
-        changed = true;
-      }
+      if (setHidden(element, hidden)) changed = true;
       if (!hidden) count++;
     });
 
-    if (label) label.textContent = `${query ? '找到' : '共'} ${count} 篇手记`;
-    if (empty) empty.hidden = count > 0;
+    const message = `${query ? '找到' : '共'} ${count} 篇手记`;
+    if (label && label.textContent !== message) label.textContent = message;
+    if (empty) setHidden(empty, count > 0);
     if (changed) document.dispatchEvent(new Event('cloud:layout-change'));
   };
 

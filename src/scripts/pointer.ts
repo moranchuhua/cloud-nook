@@ -1,11 +1,12 @@
 import { effects } from '../config/site';
-import { createPointerFrame, type PageContext } from './lifecycle';
+import { createPointerFrame, type EffectsContext } from './lifecycle';
 
-export function initializePointerEffects({ on, cleanups, animated, fine }: PageContext) {
+export function initializePointerEffects({ on, cleanups, animated, fine }: EffectsContext) {
   // 触屏、小屏和减少动画模式均保留普通卡片，不绑定鼠标变换。
   if (!animated || !fine.matches) return;
 
-  document.querySelectorAll<HTMLElement>('.work-card').forEach((card) => {
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.work-card'), (card) => {
+    const item = card.parentElement;
     const pointer = createPointerFrame((point) => {
       const rect = card.getBoundingClientRect();
       // 将鼠标坐标归一化为 0～1，让不同尺寸卡片共享相同的倾斜强度。
@@ -20,16 +21,20 @@ export function initializePointerEffects({ on, cleanups, animated, fine }: PageC
     const reset = () => {
       pointer.cancel();
       card.style.transform = '';
+      card.style.removeProperty('--mx');
+      card.style.removeProperty('--my');
     };
 
     on(card, 'pointermove', pointer.schedule);
     on(card, 'pointerleave', reset);
-    cleanups.push(() => {
-      reset();
-      card.style.removeProperty('--mx');
-      card.style.removeProperty('--my');
-    });
+    on(card, 'pointercancel', reset);
+    cleanups.push(reset);
+    return { item, reset };
   });
+  if (cards.length)
+    on(document, 'cloud:layout-change', () => {
+      for (const { item, reset } of cards) if (item?.hidden) reset();
+    });
 
   const hero = document.querySelector<HTMLElement>('.hero');
   const landscape = document.querySelector<HTMLElement>('.scene-landscape');

@@ -177,7 +177,7 @@ label: UI / CONCEPT
 
 项目在 `astro:page-load` 初始化交互，在 `astro:before-swap` 清理监听器、动画、观察器和计时器。新增交互应沿用 `app.ts` 中的 `PageContext`、`AbortController` 与清理回调，类型定义和相关工具位于 `src/scripts/lifecycle.ts`，避免切页后重复绑定。
 
-减少动画偏好或桌面交互断点变化时，也会重新初始化交互。异步任务需要检查 `page.signal.aborted`，防止切页后才完成的任务操作新页面。GSAP 仅在允许动画且页面存在动画目标时加载；搜索与筛选通过 `cloud:layout-change` 通知动画模块刷新布局，本身不依赖 GSAP。
+减少动画偏好或桌面交互断点变化时，仅重新初始化视觉特效。异步任务需要检查所属上下文的 `signal.aborted`，防止过期任务操作当前页面。GSAP 仅在允许动画且页面存在动画目标时加载。搜索与筛选在可见结果变化时发送 `cloud:layout-change`，动画模块在同一帧内合并布局刷新。
 
 阅读辅助通过每帧采样正文与标题位置更新进度和目录，并观察尺寸变化。长文按正文滚动距离计算进度，短文全部进入视口即完成；目录高亮选择越过阅读线的最后一个二、三级标题。日期和作品年份统一使用 UTC，避免构建机器时区影响展示。
 
@@ -194,7 +194,7 @@ npm test
 npm run test:site
 ```
 
-`npm test` 覆盖短文与长文进度、目录向上回滚与跳转。
+`npm test` 覆盖短文与长文进度、目录锚点匹配，以及搜索和分类筛选的布局通知。
 
 站点测试分别在未配置域名和域名为 `https://example.com` 的情况下构建，产物位于 `.astro/site-no-site/` 和 `.astro/site-with-site/`。测试检查中文页面、站内链接、资源、锚点，以及两种配置下的 canonical 和 sitemap。
 

@@ -1,11 +1,11 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type { EffectsContext } from './lifecycle';
 
 gsap.registerPlugin(ScrollTrigger);
-import type { PageContext } from './lifecycle';
 
 /** GSAP context 记录本轮动画，切页时统一还原样式并释放 ScrollTrigger。 */
-export function initializeAnimations({ animated, fine, on }: PageContext) {
+export function initializeAnimations({ animated, fine, on }: EffectsContext) {
   const context = gsap.context(() => {
     if (!animated) return;
     if (document.querySelector('.hero-enter'))
@@ -36,6 +36,16 @@ export function initializeAnimations({ animated, fine, on }: PageContext) {
         scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 },
       });
   });
-  on(document, 'cloud:layout-change', () => ScrollTrigger.refresh());
-  return () => context.revert();
+  let refreshFrame = 0;
+  on(document, 'cloud:layout-change', () => {
+    if (refreshFrame) return;
+    refreshFrame = requestAnimationFrame(() => {
+      refreshFrame = 0;
+      ScrollTrigger.refresh();
+    });
+  });
+  return () => {
+    cancelAnimationFrame(refreshFrame);
+    context.revert();
+  };
 }

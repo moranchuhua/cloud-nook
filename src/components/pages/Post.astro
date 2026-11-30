@@ -1,8 +1,7 @@
 ---
-import { contentPath } from '../../utils/content';
+import { contentPath, formatPostDate } from '../../utils/content';
 import '../../styles/article.css';
 import '../../styles/prose.css';
-import { formatPostDate } from '../../utils/content';
 import { render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
@@ -14,6 +13,7 @@ interface Props {
 }
 const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
@@ -62,16 +62,16 @@ const { Content, headings } = await render(post);
           )}
         </nav>
       </div>
-      <aside class="toc" aria-label="文章目录">
-        <h2>这封信的目录</h2>
-        {headings
-          .filter((h) => h.depth < 4)
-          .map((h) => (
-            <a href={`#${h.slug}`} class:list={{ 'toc-sub': h.depth === 3 }}>
-              {h.text}
+      {tocHeadings.length > 0 && (
+        <aside class="toc" aria-label="文章目录">
+          <h2>这封信的目录</h2>
+          {tocHeadings.map(({ slug, depth, text }) => (
+            <a href={`#${encodeURIComponent(slug)}`} class:list={{ 'toc-sub': depth === 3 }}>
+              {text}
             </a>
           ))}
-      </aside>
+        </aside>
+      )}
     </div>
   </article>
 </Layout>

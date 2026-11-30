@@ -1,12 +1,19 @@
 import type { PageContext } from './lifecycle';
 
+type Theme = 'light' | 'dark';
+let manualTheme: Theme | undefined;
+try {
+  const saved = localStorage.getItem('cloud-theme');
+  if (saved === 'light' || saved === 'dark') manualTheme = saved;
+} catch {}
+
 export function initializeTheme({ on }: PageContext) {
   const themeButton = document.querySelector('.theme-toggle');
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const scene = document.querySelector('.scene');
 
   // 视觉主题、浏览器工具栏颜色和无障碍文案必须同步更新。
-  const setTheme = (theme: string) => {
+  const setTheme = (theme: Theme) => {
     const dark = theme === 'dark';
     document.documentElement.dataset.theme = theme;
     themeColor?.setAttribute('content', dark ? '#151d30' : '#f7faff');
@@ -19,22 +26,17 @@ export function initializeTheme({ on }: PageContext) {
         : '白昼云间小筑：晴空、远山与窗边的书桌和白猫',
     );
   };
-  setTheme(document.documentElement.dataset.theme || 'light');
+  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+  const syncTheme = () => setTheme(manualTheme ?? (systemTheme.matches ? 'dark' : 'light'));
+  syncTheme();
   if (themeButton)
     on(themeButton, 'click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      manualTheme = next;
       setTheme(next);
       try {
         localStorage.setItem('cloud-theme', next);
       } catch {}
     });
-  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
-  on(systemTheme, 'change', () => {
-    let saved;
-    try {
-      saved = localStorage.getItem('cloud-theme');
-    } catch {}
-    // 系统主题只影响尚未作出手动选择的访客。
-    if (saved !== 'light' && saved !== 'dark') setTheme(systemTheme.matches ? 'dark' : 'light');
-  });
+  on(systemTheme, 'change', syncTheme);
 }

@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { activeHeadingIndex, readingProgress } from '../src/scripts/reading-position.ts';
+import { initializeFilters, initializeSearch } from '../src/scripts/filters.ts';
+import {
+  activeHeadingIndex,
+  matchHeadingLinks,
+  readingProgress,
+} from '../src/scripts/reading-position.ts';
 
 test('短文全部可见即完成，尚未进入视口时为零', () => {
   assert.equal(readingProgress(400, 200, 900), 1);
@@ -33,4 +38,108 @@ test('正文末尾标题无需到达顶部阅读线；锚点容许 CSS 留白与
   assert.equal(activeHeadingIndex(tops, completed ? 566 : 100), 4);
   // 标题停在 130.2px，减去自身 30px 的 scroll-margin 后，应命中 100px 阅读线。
   assert.equal(activeHeadingIndex([130.2 - 30, 500], 100), 0);
+});
+
+test('目录按正文顺序匹配中文锚点，跳过失效链接和未收录的标题', () => {
+  const first = { id: '第一章' };
+  const last = { id: '进度-100%' };
+  const firstLink = { hash: '#第一章' };
+  const lastLink = { hash: `#${encodeURIComponent(last.id)}` };
+  assert.deepEqual(
+    matchHeadingLinks(
+      [first, { id: '正文内临时标题' }, last, { id: last.id }],
+      [{ hash: '#missing' }, lastLink, { hash: '#%E4%' }, firstLink, { ...firstLink }],
+    ),
+    [
+      { heading: first, link: firstLink },
+      { heading: last, link: lastLink },
+    ],
+  );
+  assert.deepEqual(matchHeadingLinks([first], []), []);
+});
+
+function mockListDocument(t, selectors, ids) {
+  const document = Object.assign(new EventTarget(), {
+    querySelectorAll: (selector) => selectors[selector] ?? [],
+    querySelector: (selector) => selectors[selector]?.[0] ?? null,
+    getElementById: (id) => ids[id] ?? null,
+  });
+  globalThis.document = document;
+  t.after(() => delete globalThis.document);
+
+  let changes = 0;
+  document.addEventListener('cloud:layout-change', () => changes++);
+  return {
+    on: (target, event, callback) => target.addEventListener(event, callback),
+    changes: () => changes,
+  };
+}
+
+test('作品筛选仅在卡片可见状态变化时通知布局更新', (t) => {
+  const button = (filter, pressed) => {
+    const attributes = new Map([['aria-pressed', String(pressed)]]);
+    return Object.assign(new EventTarget(), {
+      dataset: { filter },
+      getAttribute: (name) => attributes.get(name),
+      setAttribute: (name, value) => attributes.set(name, value),
+    });
+  };
+  const all = button('', true);
+  const design = button('设计', false);
+  const cards = ['设计', '交互'].map((category) => ({ hidden: false, dataset: { category } }));
+  const count = { textContent: '2' };
+  const page = mockListDocument(
+    t,
+    { '[data-filter]': [all, design], '#work-grid .work-card-item': cards },
+    { 'work-count': count },
+  );
+  initializeFilters(page);
+  all.dispatchEvent(new Event('click'));
+  assert.equal(page.changes(), 0);
+  design.dispatchEvent(new Event('click'));
+  design.dispatchEvent(new Event('click'));
+  assert.deepEqual(
+    cards.map((card) => card.hidden),
+    [false, true],
+  );
+  assert.equal(count.textContent, '1');
+  assert.equal(design.getAttribute('aria-pressed'), 'true');
+  assert.equal(all.getAttribute('aria-pressed'), 'false');
+  assert.equal(page.changes(), 1);
+  all.dispatchEvent(new Event('click'));
+  assert.equal(count.textContent, '2');
+  assert.equal(page.changes(), 2);
+});
+
+test('搜索保留匹配与空状态，结果相同的关键词不会通知布局更新', (t) => {
+  const input = Object.assign(new EventTarget(), { value: '' });
+  const rows = ['Astro 建站', '收集云朵'].map((search) => ({ hidden: false, dataset: { search } }));
+  const count = { textContent: '' };
+  const empty = { hidden: true };
+  const page = mockListDocument(
+    t,
+    { '#post-search': [input], '[data-search]': rows },
+    { 'search-count': count, 'search-empty': empty },
+  );
+  initializeSearch(page);
+  assert.equal(page.changes(), 0);
+  const search = (value) => {
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+  search(' ASTRO ');
+  search('建站');
+  assert.deepEqual(
+    rows.map((row) => row.hidden),
+    [false, true],
+  );
+  assert.equal(count.textContent, '找到 1 篇手记');
+  assert.equal(page.changes(), 1);
+  search('找不到');
+  assert.equal(empty.hidden, false);
+  assert.equal(count.textContent, '找到 0 篇手记');
+  search('');
+  assert.equal(empty.hidden, true);
+  assert.equal(count.textContent, '共 2 篇手记');
+  assert.equal(page.changes(), 3);
 });

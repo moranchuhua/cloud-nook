@@ -1,10 +1,11 @@
 import { effects } from '../config/site';
-import type { PageContext } from './lifecycle';
+import type { EffectsContext } from './lifecycle';
 
-export function initializeParticles({ on, cleanups, animated, fine }: PageContext) {
+export function initializeParticles({ on, cleanups, animated, fine }: EffectsContext) {
+  if (!animated) return;
   const canvas = document.querySelector<HTMLCanvasElement>('#particles');
   const context = canvas?.getContext('2d');
-  if (canvas && context && animated) {
+  if (canvas && context) {
     let width = innerWidth,
       height = innerHeight,
       animationFrame = 0,
@@ -130,11 +131,12 @@ export function initializeParticles({ on, cleanups, animated, fine }: PageContex
     const hero = document.querySelector('.hero');
     if (hero) heroObserver.observe(hero);
     on(document, 'visibilitychange', sync);
-    wake();
+    sync();
     cleanups.push(() => {
       cancelAnimationFrame(animationFrame);
       heroObserver.disconnect();
       context.clearRect(0, 0, width, height);
+      scene?.classList.remove('is-sleeping');
     });
   }
 }

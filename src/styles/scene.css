@@ -121,6 +121,12 @@
   @media (min-width: 1550px) {
     .scene-art {
       object-fit: fill;
+      /* Lift the artwork's center as the wide SVG crop approaches the cat. */
+      height: calc(100% + max(0px, (100vw - 1900px) * 0.3));
+    }
+    .scene-friend {
+      left: 84%;
+      right: auto;
     }
   }
   @media (max-width: 1050px) {

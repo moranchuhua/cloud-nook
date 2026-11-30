@@ -16,13 +16,13 @@
     background:
       linear-gradient(
         90deg,
-        #f7faff 0%,
-        #f7fafff5 20%,
+        #e5eff9e8 0%,
+        #edf5fdf0 18%,
         #f7faffdf 34%,
-        #f7faff35 54%,
-        transparent 67%
+        #f7faff40 55%,
+        transparent 71%
       ),
-      linear-gradient(0deg, #f7faff, transparent 20%);
+      linear-gradient(0deg, #f7faff, #f7faff70 5%, transparent 14%);
   }
   .scene::before {
     opacity: 0;
@@ -35,7 +35,7 @@
         #151d3035 54%,
         transparent 67%
       ),
-      linear-gradient(0deg, #151d30, transparent 20%);
+      linear-gradient(0deg, #151d30, #151d3070 5%, transparent 14%);
   }
   [data-theme='dark'] .scene::after {
     opacity: 0;

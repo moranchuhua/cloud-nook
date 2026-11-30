@@ -21,11 +21,11 @@ const posts = (await getCollection('posts')).sort(newestFirst);
         <span></span> 欢迎来云间小筑坐坐
       </div>
       <h1 class="hero-enter">
-        把日常，
+        写一写，
         <br />
-        过成
+        把小事
         <span class="dream-word">
-          小小的冒险
+          留下来
           <svg viewBox="0 0 340 20" aria-hidden="true">
             <path d="M3 14Q145-5 332 10M50 19Q178 5 286 15" />
           </svg>
@@ -33,20 +33,18 @@ const posts = (await getCollection('posts')).sort(newestFirst);
         <em>✦</em>
       </h1>
       <p class="hero-intro hero-enter">
-        你好，我是 <strong>{profile.nickname}</strong> <span class="tiny-wave">〰</span>
+        写傍晚的云，也写做网页时试过的小点子。
         <br />
-        在代码与画笔之间，收集生活的闪光。
-        <br />
-        这里是我的创作角落，也是与你相遇的地方。
+        那些当时觉得寻常、过几天还会想起的事，也记上几笔。
       </p>
       <div class="hero-actions hero-enter">
-        <a href="/works/" class="button primary">
-          <Icon name="spark" size={18} />
-          探索我的作品
+        <a href="/posts/" class="button primary">
+          <Icon name="book" size={18} />
+          翻翻手记
         </a>
         <a href="/about/" class="button secondary">
           <Icon name="person" size={18} />
-          认识一下我
+          了解这个小站
         </a>
       </div>
       <div class="hero-foot hero-enter">
@@ -58,7 +56,7 @@ const posts = (await getCollection('posts')).sort(newestFirst);
     <div class="hero-bottom">
       <span>SCROLL TO EXPLORE</span>
       <i></i>
-      <span>往下翻，还有好多小事想分享</span>
+      <span>往下翻，看看最近的作品和手记</span>
     </div>
     <span class="hero-coordinate" aria-hidden="true">
       35° DREAM / 139° WONDER
@@ -133,7 +131,7 @@ const posts = (await getCollection('posts')).sort(newestFirst);
         <p>如果你也喜欢天空、故事，和那些无用却美好的事。</p>
       </div>
       <a class="button secondary" href="/about/">
-        来认识一下吧 <Icon name="heart" size={17} />
+        关于云间小筑 <Icon name="heart" size={17} />
       </a>
     </section>
   </div>

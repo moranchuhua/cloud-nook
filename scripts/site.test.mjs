@@ -37,7 +37,7 @@ function routeExists(route) {
 }
 
 test('The build contains the Chinese pages and no English routes', () => {
-  for (const route of ['/', '/about/', '/posts/', '/works/', '/404.html']) {
+  for (const route of ['/', '/about/', '/posts/', '/tags/', '/works/', '/404.html']) {
     assert.ok(routeExists(route), `Missing ${route}`);
   }
   assert.ok(!existsSync(path.join(buildDirectory, 'en')));
@@ -45,6 +45,44 @@ test('The build contains the Chinese pages and no English routes', () => {
     assert.match(page.html, /<html[^>]*lang="zh-CN"/, page.route);
     assert.doesNotMatch(page.html, /\bhreflang=|\blanguage-switch\b/, page.route);
   }
+});
+
+test('标签总览去重，标签页按完整标签匹配并按日期倒序列出文章', (context) => {
+  const fixture = process.env.SITE_TEST_ENCRYPTED_POST;
+  if (!fixture) return context.skip('需要通过 npm run test:site 生成标签样例');
+
+  const overview = pages.find(({ route }) => route === '/tags/').html;
+  function findTagPage(name, count) {
+    const links = [
+      ...overview.matchAll(
+        /<a href="(\/tags\/[^"/]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇<\/small>/g,
+      ),
+    ];
+    const matching = links.filter(([, , label]) => label === name);
+    assert.equal(matching.length, 1, name);
+    const [, href, , actualCount] = matching[0];
+    assert.equal(Number(actualCount), count, name);
+    const page = pages.find(({ route }) => route === decodeURIComponent(href));
+    assert.ok(page, href);
+    assert.ok(page.html.includes(`<h1>${name}</h1>`), name);
+    assert.ok(page.html.includes(`共 ${count} 篇手记`), name);
+    return page;
+  }
+
+  const articleLinks = ({ html }) =>
+    [...html.matchAll(/<a class="post-row" href="([^"]+)"/g)].map((match) => match[1]);
+  const shared = findTagPage('标签 / SiteTest?#', 2);
+  const similar = findTagPage('标签 - SiteTest', 1);
+  assert.notEqual(shared.route, similar.route);
+  assert.deepEqual(articleLinks(shared), [
+    `/posts/${fixture}/shared-other/`,
+    `/posts/${fixture}/shared/`,
+  ]);
+  assert.deepEqual(articleLinks(similar), [`/posts/${fixture}/inline/`]);
+  assert.deepEqual(articleLinks(findTagPage('标签 / SiteTest?# 扩展', 1)), [
+    `/posts/${fixture}/inline/`,
+  ]);
+  assert.doesNotMatch(overview, /<a href="\/tags\/[^"/]+\/">\s*<span>\s*<\/span>/);
 });
 
 test('All local links and assets resolve', () => {

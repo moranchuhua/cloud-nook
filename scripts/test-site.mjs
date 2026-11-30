@@ -29,13 +29,24 @@ ${'A paragraph used to verify the reading position and scroll progress.\n\n'.rep
 
 ${'More text below the anchor to allow a deep link to reach its heading.\n\n'.repeat(28)}
 `;
-writeFileSync(fixture, fixtureContent);
-writeFileSync(otherSharedFixture, fixtureContent);
+writeFileSync(
+  fixture,
+  fixtureContent.replace('tags: []', 'tags: [" 标签 / SiteTest?# ", "标签 / SiteTest?#", " "]'),
+);
+writeFileSync(
+  otherSharedFixture,
+  fixtureContent
+    .replace('2000-01-01', '2000-01-02')
+    .replace('tags: []', 'tags: ["标签 / SiteTest?#"]'),
+);
 const inlineContent = fixtureContent.replace(
   'encrypted: true\n',
   `encrypted: true\npassword: '${inlinePassword}'\n`,
 );
-writeFileSync(inlineFixture, inlineContent);
+writeFileSync(
+  inlineFixture,
+  inlineContent.replace('tags: []', 'tags: ["标签 - SiteTest", "标签 / SiteTest?# 扩展"]'),
+);
 writeFileSync(otherInlineFixture, inlineContent);
 
 // 使用独立输出目录，验证两种 SEO 模式，保留正常 dist 供开发者预览。

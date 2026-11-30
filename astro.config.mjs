@@ -9,7 +9,7 @@ import mdx from '@astrojs/mdx';
 export default defineConfig({
   site: loadEnv('production', '.', '').SITE_URL || siteUrl || undefined,
   output: 'static',
-  trailingSlash: 'always',
+  trailingSlash: 'ignore',
   integrations: [mdx()],
   vite: {
     define: {

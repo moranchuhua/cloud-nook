@@ -97,7 +97,7 @@ npm run preview
 | ---------------------------------------- | ----------------------------------- |
 | 昵称、站点名、简介、头像、兴趣与社交链接 | `src/config/site.ts` 中的 `profile` |
 | 首页内容                                 | `src/components/pages/Home.astro`   |
-| 关于页经历、工具箱与成长路径             | `src/components/pages/About.astro`  |
+| 建站缘由、站点内容与首页窗景             | `src/components/pages/About.astro`  |
 | 颜色与明暗主题                           | `src/styles/global.css`             |
 | 场景主题样式                             | `src/styles/scene-themes.css`       |
 | 粒子数量、视差、倾斜及特效开关           | `src/config/site.ts` 中的 `effects` |

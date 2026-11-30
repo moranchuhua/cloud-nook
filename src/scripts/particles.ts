@@ -1,142 +1,167 @@
+import type { Container, ISourceOptions } from '@tsparticles/engine';
 import { effects } from '../config/site';
 import type { EffectsContext } from './lifecycle';
 
-export function initializeParticles({ on, cleanups, animated, fine }: EffectsContext) {
-  if (!animated) return;
-  const canvas = document.querySelector<HTMLCanvasElement>('#particles');
-  const context = canvas?.getContext('2d');
-  if (canvas && context) {
-    let width = innerWidth,
-      height = innerHeight,
-      animationFrame = 0,
-      previousTime = 0,
-      isHeroVisible = !!document.querySelector('.hero');
-    // 小屏或低核心数设备减少粒子，DPR 也设上限，控制 Canvas 像素开销。
-    const isLowPower = navigator.hardwareConcurrency <= 4;
-    const particleCount = fine.matches && !isLowPower ? effects.particles : effects.mobileParticles;
-    const petals = Array.from({ length: particleCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: 1 + Math.random() * 2.2,
-      speed: 0.15 + Math.random() * 0.35,
-      phase: Math.random() * 6.28,
+let enginePromise: Promise<typeof import('@tsparticles/engine').tsParticles> | undefined;
+
+function loadEngine() {
+  return (enginePromise ??= Promise.all([
+    import('@tsparticles/engine'),
+    import('@tsparticles/slim'),
+  ])
+    .then(async ([{ tsParticles }, { loadSlim }]) => {
+      await loadSlim(tsParticles);
+      return tsParticles;
+    })
+    .catch((error: unknown) => {
+      enginePromise = undefined;
+      throw error;
     }));
-    const sparks: { x: number; y: number; life: number; radius: number }[] = [];
-    const resize = () => {
-      width = innerWidth;
-      height = innerHeight;
-      const ratio = Math.min(devicePixelRatio || 1, effects.maxPixelRatio);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
-    resize();
-    on(window, 'resize', resize, { passive: true });
-    const draw = (time: number) => {
-      animationFrame = 0;
-      if (document.hidden || (!isHeroVisible && !sparks.length)) {
-        context.clearRect(0, 0, width, height);
-        return;
-      }
-      // 按帧间隔校正速度，并限制后台恢复时的单帧位移。
-      const delta = Math.min((time - previousTime) / 16.67 || 1, 2);
-      previousTime = time;
-      context.clearRect(0, 0, width, height);
-      const dark = document.documentElement.dataset.theme === 'dark';
-      if (isHeroVisible)
-        petals.forEach((petal) => {
-          petal.y += petal.speed * delta;
-          petal.x += Math.sin(petal.phase + time * 0.0003) * 0.25 * delta;
-          if (petal.y > height + 8) {
-            petal.y = -8;
-            petal.x = Math.random() * width;
-          }
-          context.save();
-          context.translate(petal.x, petal.y);
-          context.rotate(petal.phase + time * 0.0002);
-          context.globalAlpha = dark ? 0.55 : 0.4;
-          context.fillStyle = dark ? '#f5d4df' : '#dfa5bd';
-          context.beginPath();
-          context.ellipse(0, 0, petal.radius, petal.radius * 0.45, 0, 0, Math.PI * 2);
-          context.fill();
-          context.restore();
-        });
-      for (let index = sparks.length - 1; index >= 0; index--) {
-        const spark = sparks[index];
-        spark.life -= 0.025 * delta;
-        spark.y -= 0.25 * delta;
-        if (spark.life <= 0) {
-          sparks.splice(index, 1);
-          continue;
-        }
-        context.save();
-        context.globalAlpha = spark.life * 0.6;
-        context.fillStyle = dark ? '#f6deae' : '#7fa7c7';
-        context.translate(spark.x, spark.y);
-        context.beginPath();
-        context.moveTo(0, -spark.radius);
-        context.lineTo(spark.radius * 0.25, -spark.radius * 0.25);
-        context.lineTo(spark.radius, 0);
-        context.lineTo(spark.radius * 0.25, spark.radius * 0.25);
-        context.lineTo(0, spark.radius);
-        context.lineTo(-spark.radius * 0.25, spark.radius * 0.25);
-        context.lineTo(-spark.radius, 0);
-        context.lineTo(-spark.radius * 0.25, -spark.radius * 0.25);
-        context.closePath();
-        context.fill();
-        context.restore();
-      }
-      animationFrame = requestAnimationFrame(draw);
-    };
-    // 离开首页场景且没有尾迹时停止绘制，重新可见或产生尾迹时再唤醒。
-    const wake = () => {
-      if (!animationFrame && !document.hidden && (isHeroVisible || sparks.length)) {
-        previousTime = performance.now();
-        animationFrame = requestAnimationFrame(draw);
-      }
-    };
-    let lastSpark = 0;
-    if (fine.matches)
-      on(
-        window,
-        'pointermove',
-        (event) => {
-          const pointer = event as PointerEvent;
-          if (performance.now() - lastSpark < 65) return;
-          lastSpark = performance.now();
-          if (sparks.length < 24)
-            sparks.push({
-              x: pointer.clientX,
-              y: pointer.clientY,
-              life: 1,
-              radius: 2 + Math.random() * 3,
-            });
-          wake();
-        },
-        { passive: true },
+}
+
+function particleOptions(
+  variant: string | undefined,
+  dark: boolean,
+  compact: boolean,
+  interactive: boolean,
+) {
+  const scene = variant === 'scene';
+  const reading = variant === 'reading';
+  const budget = compact ? effects.mobileParticles : effects.particles;
+  const count = scene ? budget.scene : reading ? Math.ceil(budget.site / 4) : budget.site;
+  const colors = dark
+    ? scene
+      ? ['#aabaff', '#c0a9ed', '#ffe0a3']
+      : ['#9eafea', '#d4bfdc', '#f5d7a2']
+    : scene
+      ? ['#75a8ce', '#d18cae', '#eec1d6']
+      : ['#8fb2ce', '#a6c7dc'];
+
+  const base = {
+    autoPlay: false,
+    fullScreen: false,
+    // 固定为 1 倍像素密度，避免高分屏扩大整屏画布。
+    detectRetina: false,
+    fpsLimit: compact || !scene ? 30 : 45,
+    pauseOnBlur: false,
+    pauseOnOutsideViewport: false,
+    particles: {
+      number: { value: count },
+      paint: { color: { value: colors }, fill: { enable: true } },
+      shape: { type: dark && scene ? ['circle', 'star'] : 'circle' },
+      size: { value: scene ? { min: 1.3, max: 3.8 } : { min: 1, max: 2.6 } },
+      opacity: {
+        value: scene ? { min: 0.18, max: 0.68 } : { min: 0.14, max: 0.36 },
+        animation: { enable: dark, speed: 0.3 },
+      },
+      move: {
+        enable: true,
+        direction: reading ? 'top' : dark ? 'top-right' : 'bottom-right',
+        speed: scene ? { min: 0.25, max: 0.65 } : { min: 0.15, max: 0.35 },
+        straight: reading,
+        outModes: { default: 'out' },
+      },
+    },
+  } satisfies ISourceOptions;
+
+  return {
+    ...base,
+    interactivity: {
+      // 窗景画布位于内容下方，从页面获取与画布对齐的指针坐标。
+      detectsOn: interactive && scene ? 'window' : 'parent',
+      events: { onHover: { enable: interactive && scene, mode: 'repulse' } },
+      modes: { repulse: { distance: 65, speed: 0.45, maxSpeed: 1.5 } },
+    },
+  };
+}
+
+export function initializeParticles({ on, cleanups, signal, animated, fine }: EffectsContext) {
+  if (!animated) return;
+
+  const root = document.documentElement;
+  const scene = document.querySelector<HTMLElement>('.scene');
+  const layers = Array.from(document.querySelectorAll<HTMLElement>('[data-particles]'), (host) => ({
+    host,
+    canvas: undefined as HTMLCanvasElement | undefined,
+    instance: undefined as Container | undefined,
+  }));
+  if (!layers.length) return;
+
+  const compact = !fine.matches || navigator.hardwareConcurrency <= 4;
+  let sceneVisible = false;
+  let generation = 0;
+
+  const syncVisibility = () => {
+    const hidden = document.hidden;
+    scene?.classList.toggle('is-sleeping', hidden || !sceneVisible);
+    for (const { host, instance } of layers) {
+      if (!instance) continue;
+      const play = !hidden && (host.dataset.particles !== 'scene' || sceneVisible);
+      if (play && !instance.animationStatus) instance.play();
+      if (!play && instance.animationStatus) instance.pause();
+    }
+  };
+
+  const clear = () => {
+    for (const layer of layers) {
+      layer.instance?.destroy();
+      layer.canvas?.remove();
+      layer.instance = undefined;
+      layer.canvas = undefined;
+    }
+  };
+
+  const render = async () => {
+    const current = ++generation;
+    const obsolete = () => signal.aborted || current !== generation;
+    clear();
+    try {
+      const engine = await loadEngine();
+      if (obsolete()) return;
+
+      const dark = root.dataset.theme === 'dark';
+      await Promise.all(
+        layers.map(async (layer) => {
+          const canvas = document.createElement('canvas');
+          layer.canvas = canvas;
+          layer.host.append(canvas);
+          const options = particleOptions(
+            layer.host.dataset.particles,
+            dark,
+            compact,
+            fine.matches,
+          );
+          const instance = await engine.load({ element: canvas, options });
+          if (obsolete()) instance?.destroy();
+          else layer.instance = instance;
+        }),
       );
-    const scene = document.querySelector<HTMLElement>('.scene');
-    const sync = () => {
-      scene?.classList.toggle('is-sleeping', document.hidden || !isHeroVisible);
-      if (document.hidden) {
-        cancelAnimationFrame(animationFrame);
-        animationFrame = 0;
-        context.clearRect(0, 0, width, height);
-      } else wake();
-    };
-    const heroObserver = new IntersectionObserver((entries) => {
-      isHeroVisible = entries[0].isIntersecting;
-      sync();
-    });
-    const hero = document.querySelector('.hero');
-    if (hero) heroObserver.observe(hero);
-    on(document, 'visibilitychange', sync);
-    sync();
-    cleanups.push(() => {
-      cancelAnimationFrame(animationFrame);
-      heroObserver.disconnect();
-      context.clearRect(0, 0, width, height);
-      scene?.classList.remove('is-sleeping');
-    });
-  }
+      if (!obsolete()) syncVisibility();
+    } catch (error) {
+      if (obsolete()) return;
+      // 让同批尚未完成的实例在返回时自行销毁。
+      generation++;
+      clear();
+      console.error('粒子背景加载失败：', error);
+    }
+  };
+
+  const themeObserver = new MutationObserver(() => void render());
+  themeObserver.observe(root, { attributeFilter: ['data-theme'] });
+  const sceneObserver = scene
+    ? new IntersectionObserver(([entry]) => {
+        sceneVisible = entry.isIntersecting;
+        syncVisibility();
+      })
+    : undefined;
+  if (scene) sceneObserver?.observe(scene);
+  on(document, 'visibilitychange', syncVisibility);
+  cleanups.push(() => {
+    themeObserver.disconnect();
+    sceneObserver?.disconnect();
+    clear();
+    scene?.classList.remove('is-sleeping');
+  });
+  syncVisibility();
+  void render();
 }

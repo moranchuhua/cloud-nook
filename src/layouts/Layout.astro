@@ -4,12 +4,14 @@ import '../styles/layout.css';
 import '../styles/shared.css';
 import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
+import ParticleBackground from '../components/ParticleBackground.astro';
 import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  reading?: boolean;
 }
-const { title, description = profile.description } = Astro.props;
+const { title, description = profile.description, reading = false } = Astro.props;
 const pageTitle = title
   ? `${title} · ${profile.siteName}`
   : `${profile.siteName} · ${profile.nickname}的小小宇宙`;
@@ -62,6 +64,7 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
     <ClientRouter />
   </head>
   <body>
+    <ParticleBackground variant={reading ? 'reading' : 'site'} />
     <a class="skip-link" href="#main">
       跳到主要内容
     </a>
@@ -135,7 +138,6 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
         <small class="sample-note">本站个人资料与内容均为可替换的创作示例</small>
       </div>
     </footer>
-    <canvas id="particles" aria-hidden="true"></canvas>
     <script>
       import '../scripts/app';
     </script>

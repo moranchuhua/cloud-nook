@@ -1,0 +1,26 @@
+---
+import '../styles/particle-background.css';
+
+interface Props {
+  variant: 'site' | 'scene' | 'reading';
+}
+
+const { variant } = Astro.props;
+---
+
+{variant === 'reading' ? (
+  <>
+    <div
+      class="particle-background particle-background-start"
+      data-particles="reading"
+      aria-hidden="true"
+    />
+    <div
+      class="particle-background particle-background-end"
+      data-particles="reading"
+      aria-hidden="true"
+    />
+  </>
+) : (
+  <div class="particle-background" data-particles={variant} aria-hidden="true" />
+)}

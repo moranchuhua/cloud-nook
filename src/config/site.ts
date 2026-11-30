@@ -13,11 +13,9 @@ export const profile = {
 export const effects = {
   // 总开关仍尊重系统的“减少动画”偏好，不能强制覆盖用户选择。
   enabled: true,
-  // 完整桌面模式与移动/低性能设备分别使用不同粒子数。
-  particles: 26,
-  mobileParticles: 8,
-  // 限制高分屏画布像素数，避免无谓增加 GPU 与内存开销。
-  maxPixelRatio: 1.5,
+  // 首页窗景和站点背景分别限制粒子数，阅读页再减半。
+  particles: { scene: 18, site: 8 },
+  mobileParticles: { scene: 6, site: 2 },
   // 视差位移以像素为单位；卡片倾斜以角度为单位。
   parallax: 10,
   tilt: 3,

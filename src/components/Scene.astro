@@ -1,6 +1,7 @@
 ---
 import '../styles/scene.css';
 import Icon from './Icon.astro';
+import ParticleBackground from './ParticleBackground.astro';
 import artwork from '../../public/images/sky-studio.svg?raw';
 import '../styles/scene-themes.css';
 // Inline our own SVG so its sky, windows and lamp can respond independently.
@@ -17,6 +18,7 @@ const sceneArtwork = artwork.replace(
   <div class="scene-landscape">
     <div class="scene-art" set:html={sceneArtwork} />
   </div>
+  <ParticleBackground variant="scene" />
   <div class="scene-caption">
     <span>空想放送局</span>
     <small>OPEN YOUR LITTLE UNIVERSE</small>

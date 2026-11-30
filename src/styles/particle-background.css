@@ -1,0 +1,45 @@
+@import './layers.css';
+
+@layer components {
+  body {
+    isolation: isolate;
+  }
+  .particle-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .particle-background > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .particle-background[data-particles='scene'] {
+    position: absolute;
+    z-index: 0;
+  }
+  .particle-background[data-particles='reading'] {
+    width: max(44px, calc((100% - 1180px) / 2 - 12px));
+  }
+  .particle-background-start {
+    inset-inline-end: auto;
+  }
+  .particle-background-end {
+    inset-inline-start: auto;
+  }
+}
+
+@layer responsive {
+  @media (max-width: 1050px) {
+    .particle-background[data-particles='reading'] {
+      width: 24px;
+    }
+  }
+  @media (max-width: 760px) {
+    .particle-background[data-particles='reading'] {
+      width: 12px;
+    }
+  }
+}

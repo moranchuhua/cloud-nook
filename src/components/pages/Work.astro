@@ -12,7 +12,7 @@ const { work } = Astro.props;
 const { Content, headings } = await render(work);
 ---
 
-<Layout title={work.data.title} description={work.data.description}>
+<Layout title={work.data.title} description={work.data.description} reading>
   <article class="container page-shell">
     <div class="article-top">
       <div class="breadcrumbs">

@@ -111,13 +111,14 @@ label: UI / CONCEPT
 | 昼夜主题颜色和站点背景     | `src/styles/global.css`                                                 |
 | 分享图                     | `src/layouts/Layout.astro` 中的 `og:image`                              |
 
-在 `site.config.mjs` 中设置公开站点地址。
+在 `astro.config.mjs` 顶部设置公开站点地址和部署子路径。
 
 ```js
-export const siteUrl = 'https://example.com';
+const siteUrl = 'https://example.com';
+const base = '';
 ```
 
-构建时，非空的 `SITE_URL` 环境变量优先于 `site.config.mjs`，也可在本地的 `.env` 或 `.env.production` 中设置。配置地址后，构建会生成规范链接、Open Graph 地址和完整的 `/sitemap.xml`。地址留空时，页面仍可访问，sitemap 只保留配置提示。修改公开地址后需要重新构建。
+构建时，非空的 `SITE_URL` 环境变量优先于 `siteUrl`，也可在本地的 `.env` 或 `.env.production` 中设置。配置地址后，构建会生成规范链接、Open Graph 地址和完整的 `/sitemap.xml`。地址留空时，页面仍可访问，sitemap 只保留配置提示。修改公开地址或部署子路径后需要重新构建。
 
 ## 部署
 
@@ -136,7 +137,7 @@ docker run -d --name cloud-nook --restart unless-stopped -p 8080:80 cloud-nook:l
 
 打开 `http://localhost:8080/`。镜像使用 Node.js 24 构建静态文件，由 Nginx 提供访问。可用 `docker logs --tail 100 cloud-nook` 查看日志，用 `docker inspect --format '{{.State.Health.Status}}' cloud-nook` 查看健康状态。
 
-构建容器镜像时，可在 `site.config.mjs` 设置域名，或通过构建参数传入。容器启动时的环境变量无法修改已生成的 HTML。
+构建容器镜像时，可在 `astro.config.mjs` 设置域名，或通过构建参数传入。容器启动时的环境变量无法修改已生成的 HTML。
 
 如果站点有加密文章，用 BuildKit 在构建时挂载密码文件。该文件只在构建步骤中可读。
 

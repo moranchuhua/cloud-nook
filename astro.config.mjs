@@ -11,5 +11,10 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   integrations: [mdx()],
-  markdown: { shikiConfig: { theme: 'github-dark' } },
+  markdown: {
+    shikiConfig: {
+      themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
+      defaultColor: false,
+    },
+  },
 });

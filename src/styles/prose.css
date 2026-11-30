@@ -53,7 +53,18 @@
     font-size: 13px;
     line-height: 1.8;
     max-width: 100%;
-    background: #202c40 !important;
+    background: var(--soft);
+  }
+  [data-theme='dark'] .prose pre {
+    background: #202c40;
+  }
+  .prose .astro-code,
+  .prose .astro-code span {
+    color: var(--shiki-light);
+  }
+  [data-theme='dark'] .prose .astro-code,
+  [data-theme='dark'] .prose .astro-code span {
+    color: var(--shiki-dark);
   }
   .prose pre code {
     padding: 0;

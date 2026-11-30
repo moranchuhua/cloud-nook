@@ -1,17 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
-import { pinnedFirst } from './content';
+import { contentGroupSlug, pinnedFirst } from './content';
 
 type Post = CollectionEntry<'posts'>;
-
-async function tagSlug(name: string): Promise<string> {
-  const readable = name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
-  const prefix = [...readable].slice(0, 32).join('').replace(/^-|-$/g, '') || 'tag';
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(name));
-  const hash = Array.from(new Uint8Array(digest, 0, 8), (byte) =>
-    byte.toString(16).padStart(2, '0'),
-  ).join('');
-  return `${prefix}-${hash}`;
-}
 
 export async function buildPostTagIndex(posts: readonly Post[]) {
   const index = new Map<string, Post[]>();
@@ -27,7 +17,7 @@ export async function buildPostTagIndex(posts: readonly Post[]) {
   const entries = [...index.entries()].sort(([a], [b]) => a.localeCompare(b, 'zh-CN'));
   return Promise.all(
     entries.map(async ([name, posts]) => {
-      const slug = await tagSlug(name);
+      const slug = await contentGroupSlug(name, 'tag');
       return { name, slug, href: `/tags/${encodeURIComponent(slug)}/`, posts };
     }),
   );

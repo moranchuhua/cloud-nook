@@ -11,6 +11,7 @@ const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
   schema: common
     .extend({
+      category: z.string().trim().min(1).optional(),
       pinned: z.boolean().default(false),
       encrypted: z.boolean().default(false),
       password: z

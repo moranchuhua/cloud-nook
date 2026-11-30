@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import '../../styles/tags.css';
+import '../../styles/post-groups.css';
 import { buildPostTagIndex } from '../../utils/post-tags';
 
 const tags = await buildPostTagIndex(await getCollection('posts'));
@@ -9,7 +9,7 @@ const tags = await buildPostTagIndex(await getCollection('posts'));
 
 <Layout title="标签列表" description="按标签浏览日常手记。">
   <div class="container page-shell">
-    <header class="page-header post-tag-heading">
+    <header class="page-header post-group-heading">
       <h1>标签列表</h1>
       <p>选择感兴趣的标签，看看这个主题下的文章。</p>
       <span class="page-sticker" aria-hidden="true">
@@ -17,7 +17,7 @@ const tags = await buildPostTagIndex(await getCollection('posts'));
       </span>
     </header>
     {tags.length ? (
-      <ul class="post-tag-list" role="list">
+      <ul class="post-group-list" role="list">
         {tags.map(({ name, href, posts }) => (
           <li>
             <a href={href}>

@@ -50,6 +50,7 @@ npm run astro -- dev stop
 title: 一次建站记录
 description: 记录用 Astro 搭建个人网站的过程
 date: 2026-11-25
+category: 建站
 tags: [Astro, 开发]
 ---
 
@@ -59,6 +60,8 @@ tags: [Astro, 开发]
 ```
 
 `title`、`description`、`date` 和 `tags` 为必填字段。没有标签时可写 `tags: []`。正文的二级和三级标题用于生成目录。
+
+`category` 为可选字段，每篇文章填写一个分类名称。同一门课程的教程可填写相同的 `category`，分类页会汇总各目录中的同类文章。省略该字段的文章仍可在文章列表、标签和归档中浏览。
 
 `pinned` 为可选字段，默认 `false`。写入 `pinned: true` 后，文章会长期置顶在首页、文章列表和标签页的最前面；`date` 仍是原发布日期，归档页也按该日期排列。多篇置顶文章按发布日期倒序。
 

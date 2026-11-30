@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { contentPath } from '../utils/content';
+import { buildPostCategoryIndex } from '../utils/post-categories';
 import { buildPostTagIndex } from '../utils/post-tags';
 export const GET: APIRoute = async ({ site }) => {
   // 静态端点在构建时执行，只收录真正生成的页面，不收录错误页。
@@ -9,13 +10,18 @@ export const GET: APIRoute = async ({ site }) => {
       headers: { 'Content-Type': 'application/xml' },
     });
   const [posts, works] = await Promise.all([getCollection('posts'), getCollection('works')]);
-  const tags = await buildPostTagIndex(posts);
+  const [categories, tags] = await Promise.all([
+    buildPostCategoryIndex(posts),
+    buildPostTagIndex(posts),
+  ]);
   const routes = [
     '/',
     '/about/',
     '/works/',
     '/posts/',
     '/archive/',
+    '/categories/',
+    ...categories.map(({ href }) => href),
     '/tags/',
     ...tags.map(({ href }) => href),
     ...posts.map((post) => contentPath('posts', post)),

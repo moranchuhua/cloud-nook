@@ -35,3 +35,16 @@ export function formatPostDay(date: Date): string {
 export function contentPath(collection: 'posts' | 'works', entry: { id: string }): string {
   return `/${collection}/${entry.id}/`;
 }
+
+export async function contentGroupSlug(
+  name: string,
+  fallback: 'tag' | 'category',
+): Promise<string> {
+  const readable = name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
+  const prefix = [...readable].slice(0, 32).join('').replace(/^-|-$/g, '') || fallback;
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(name));
+  const hash = Array.from(new Uint8Array(digest, 0, 8), (byte) =>
+    byte.toString(16).padStart(2, '0'),
+  ).join('');
+  return `${prefix}-${hash}`;
+}

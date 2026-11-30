@@ -36,7 +36,10 @@ ${'More text below the anchor to allow a deep link to reach its heading.\n\n'.re
 `;
 writeFileSync(
   fixture,
-  fixtureContent.replace('tags: []', 'tags: [" 标签 / SiteTest?# ", "标签 / SiteTest?#", " "]'),
+  fixtureContent.replace(
+    'tags: []',
+    'tags: [" 标签 / SiteTest?# ", "标签 / SiteTest?#", " "]\ncategory: " 分类 / SiteTest?# "',
+  ),
 );
 writeFileSync(
   otherSharedFixture,
@@ -49,7 +52,10 @@ const inlineContent = fixtureContent
   .replace('encrypted: true\n', `encrypted: true\npassword: '${inlinePassword}'\n`);
 writeFileSync(
   inlineFixture,
-  inlineContent.replace('tags: []', 'tags: ["标签 - SiteTest", "标签 / SiteTest?# 扩展"]'),
+  inlineContent.replace(
+    'tags: []',
+    'tags: ["标签 - SiteTest", "标签 / SiteTest?# 扩展"]\ncategory: "分类 - SiteTest"',
+  ),
 );
 writeFileSync(otherInlineFixture, inlineContent);
 writeFileSync(
@@ -69,6 +75,7 @@ title: ${title}
 description: Pinned ordering fixture
 date: ${date}
 tags: [置顶标签]
+category: "分类 / SiteTest?#"
 ${pinned ? 'pinned: true\n' : ''}---
 
 Pinned ordering fixture body.

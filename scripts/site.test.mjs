@@ -37,7 +37,16 @@ function routeExists(route) {
 }
 
 test('The build contains the Chinese pages and no English routes', () => {
-  for (const route of ['/', '/about/', '/posts/', '/archive/', '/tags/', '/works/', '/404.html']) {
+  for (const route of [
+    '/',
+    '/about/',
+    '/posts/',
+    '/archive/',
+    '/categories/',
+    '/tags/',
+    '/works/',
+    '/404.html',
+  ]) {
     assert.ok(routeExists(route), `Missing ${route}`);
   }
   assert.ok(!existsSync(path.join(buildDirectory, 'en')));
@@ -127,6 +136,60 @@ test('标签总览去重，标签页按完整标签匹配并按日期倒序列�
     `/posts/${fixture}/inline/`,
   ]);
   assert.doesNotMatch(overview, /<a href="\/tags\/[^"/]+\/">\s*<span>\s*<\/span>/);
+});
+
+test('文章分类按字段跨目录聚合，分类链接和文章回链一致', (context) => {
+  const encrypted = process.env.SITE_TEST_ENCRYPTED_POST;
+  const pinned = process.env.SITE_TEST_PINNED_POST;
+  if (!encrypted || !pinned) return context.skip('需要通过 npm run test:site 生成分类样例');
+
+  const overview = pages.find(({ route }) => route === '/categories/').html;
+  const links = [
+    ...overview.matchAll(
+      /<a href="(\/categories\/[^"/]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇<\/small>/g,
+    ),
+  ];
+  const shared = `/posts/${encrypted}/shared/`;
+  const inline = `/posts/${encrypted}/inline/`;
+  const expectedGroups = [
+    [
+      '分类 / SiteTest?#',
+      [
+        `/posts/${pinned}/pinned-newer/`,
+        `/posts/${pinned}/pinned/`,
+        shared,
+        `/posts/${pinned}/unpinned-tag/`,
+      ],
+    ],
+    ['分类 - SiteTest', [inline]],
+  ];
+  const categoryRoutes = new Set();
+  for (const [name, expectedPosts] of expectedGroups) {
+    const matching = links.filter(([, , label]) => label === name);
+    assert.equal(matching.length, 1, name);
+    const [, href, , count] = matching[0];
+    const route = decodeURIComponent(href);
+    categoryRoutes.add(route);
+    assert.equal(Number(count), expectedPosts.length, name);
+    const { html } = pages.find((page) => page.route === route);
+    assert.ok(html.includes(`<h1>${name}</h1>`));
+    assert.match(
+      html,
+      /<a href="\/categories\/" class="active" aria-current="page">\s*分类\s*<\/a>/,
+    );
+    assert.deepEqual(
+      [...html.matchAll(/<a class="post-row" href="([^"]+)"/g)].map((match) => match[1]),
+      expectedPosts,
+    );
+    for (const postRoute of expectedPosts) {
+      const post = pages.find((page) => page.route === postRoute);
+      assert.ok(post.html.includes(`<a href="${href}">${name}</a>`), postRoute);
+    }
+  }
+  assert.equal(categoryRoutes.size, expectedGroups.length);
+  const uncategorized = pages.find(({ route }) => route === `/posts/${encrypted}/shared-other/`);
+  assert.doesNotMatch(uncategorized.html, /href="\/categories\/[^"/]+\//);
+  assert.doesNotMatch(overview, /<span>未分类<\/span>/);
 });
 
 test('置顶文章在首页、文章列表和标签页优先，归档仍按原发布日期', (context) => {

@@ -9,6 +9,7 @@ const fixture = path.join(fixtureDir, 'shared.mdx');
 const otherSharedFixture = path.join(fixtureDir, 'shared-other.mdx');
 const inlineFixture = path.join(fixtureDir, 'inline.mdx');
 const otherInlineFixture = path.join(fixtureDir, 'inline-other.mdx');
+const earlierFixture = path.join(fixtureDir, 'earlier.md');
 const inlinePassword = '00048162872105046925';
 const fixtureContent = `---
 title: Password-protected article fixture
@@ -39,15 +40,26 @@ writeFileSync(
     .replace('2000-01-01', '2000-01-02')
     .replace('tags: []', 'tags: ["标签 / SiteTest?#"]'),
 );
-const inlineContent = fixtureContent.replace(
-  'encrypted: true\n',
-  `encrypted: true\npassword: '${inlinePassword}'\n`,
-);
+const inlineContent = fixtureContent
+  .replace('2000-01-01', "'1999-12-31T16:30:00Z'")
+  .replace('encrypted: true\n', `encrypted: true\npassword: '${inlinePassword}'\n`);
 writeFileSync(
   inlineFixture,
   inlineContent.replace('tags: []', 'tags: ["标签 - SiteTest", "标签 / SiteTest?# 扩展"]'),
 );
 writeFileSync(otherInlineFixture, inlineContent);
+writeFileSync(
+  earlierFixture,
+  `---
+title: Earlier archive fixture
+description: An article from the previous year in Beijing
+date: '1999-12-31T15:30:00Z'
+tags: []
+---
+
+An earlier article.
+`,
+);
 
 // 使用独立输出目录，验证两种 SEO 模式，保留正常 dist 供开发者预览。
 try {
@@ -91,5 +103,6 @@ try {
   unlinkSync(otherSharedFixture);
   unlinkSync(inlineFixture);
   unlinkSync(otherInlineFixture);
+  unlinkSync(earlierFixture);
   rmdirSync(fixtureDir);
 }

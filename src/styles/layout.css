@@ -234,7 +234,7 @@
       height: 32px;
       margin: 0;
       justify-content: center;
-      gap: clamp(16px, 7vw, 40px);
+      gap: clamp(10px, 4vw, 30px);
     }
     .site-header nav a {
       font-size: 12px;

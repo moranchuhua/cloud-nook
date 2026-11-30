@@ -21,6 +21,7 @@ const links = [
   ['/works/', '作品'],
   ['/tags/', '标签'],
   ['/posts/', '文章'],
+  ['/archive/', '归档'],
 ] as const;
 const activePath = Astro.url.pathname;
 const canonicalPath = Astro.url.pathname === '/404/' ? '/404.html' : Astro.url.pathname;

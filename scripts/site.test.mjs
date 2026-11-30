@@ -37,7 +37,7 @@ function routeExists(route) {
 }
 
 test('The build contains the Chinese pages and no English routes', () => {
-  for (const route of ['/', '/about/', '/posts/', '/tags/', '/works/', '/404.html']) {
+  for (const route of ['/', '/about/', '/posts/', '/archive/', '/tags/', '/works/', '/404.html']) {
     assert.ok(routeExists(route), `Missing ${route}`);
   }
   assert.ok(!existsSync(path.join(buildDirectory, 'en')));
@@ -45,6 +45,50 @@ test('The build contains the Chinese pages and no English routes', () => {
     assert.match(page.html, /<html[^>]*lang="zh-CN"/, page.route);
     assert.doesNotMatch(page.html, /\bhreflang=|\blanguage-switch\b/, page.route);
   }
+});
+
+test('归档按北京时间分年，按发布时间倒序列出文章', (context) => {
+  const archive = pages.find(({ route }) => route === '/archive/');
+  assert.ok(archive);
+  const navigation = archive.html.match(/<nav aria-label="主导航">([\s\S]*?)<\/nav>/)?.[1];
+  assert.match(
+    navigation,
+    /<a href="\/posts\/"[^>]*>\s*文章\s*<\/a>\s*<a href="\/archive\/" class="active" aria-current="page">\s*归档\s*<\/a>/,
+  );
+
+  const fixture = process.env.SITE_TEST_ENCRYPTED_POST;
+  if (!fixture) return context.skip('需要通过 npm run test:site 生成归档样例');
+
+  const archiveFixtures = [];
+  for (const [, year, entries] of archive.html.matchAll(
+    /<section class="archive-year">\s*<h2>(\d+) 年<\/h2>([\s\S]*?)<\/section>/g,
+  )) {
+    for (const [, datetime, date, href, title] of entries.matchAll(
+      /<time datetime="([^"]+)">([^<]+)<\/time>\s*<a href="([^"]+)">([\s\S]*?)<\/a>/g,
+    )) {
+      const prefix = `/posts/${fixture}/`;
+      if (href.startsWith(prefix)) {
+        archiveFixtures.push({
+          year,
+          datetime,
+          date,
+          slug: href.slice(prefix.length, -1),
+          locked: title.includes('需密码'),
+        });
+      }
+    }
+  }
+  assert.deepEqual(
+    archiveFixtures.map(({ year, date, slug, locked }) => [year, date, slug, locked]),
+    [
+      ['2000', '01 / 02', 'shared-other', true],
+      ['2000', '01 / 01', 'shared', true],
+      ['2000', '01 / 01', 'inline', true],
+      ['2000', '01 / 01', 'inline-other', true],
+      ['1999', '12 / 31', 'earlier', false],
+    ],
+  );
+  assert.equal(archiveFixtures[2].datetime, '1999-12-31T16:30:00.000Z');
 });
 
 test('标签总览去重，标签页按完整标签匹配并按日期倒序列出文章', (context) => {

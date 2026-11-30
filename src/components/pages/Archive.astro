@@ -1,0 +1,57 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/archive.css';
+import '../../styles/post-row.css';
+import { contentPath, newestFirst } from '../../utils/content';
+
+const dateFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+const posts = (await getCollection('posts')).sort(
+  (a, b) => newestFirst(a, b) || a.id.localeCompare(b.id, 'zh-CN'),
+);
+const years = new Map<string, { post: CollectionEntry<'posts'>; monthDay: string }[]>();
+
+for (const post of posts) {
+  const { year, month, day } = Object.fromEntries(
+    dateFormat.formatToParts(post.data.date).map(({ type, value }) => [type, value]),
+  );
+  const entries = years.get(year) ?? [];
+  entries.push({ post, monthDay: `${month} / ${day}` });
+  years.set(year, entries);
+}
+---
+
+<Layout title="文章归档" description="按发布日期浏览全部文章，时间以北京时间为准。">
+  <div class="container page-shell">
+    <header class="page-header">
+      <h1>文章归档</h1>
+    </header>
+    {years.size ? (
+      <div class="archive-timeline">
+        {[...years].map(([year, entries]) => (
+          <section class="archive-year">
+            <h2>{year} 年</h2>
+            <ol class="archive-entries" role="list">
+              {entries.map(({ post, monthDay }) => (
+                <li class="archive-entry">
+                  <time datetime={post.data.date.toISOString()}>{monthDay}</time>
+                  <a href={contentPath('posts', post)}>
+                    {post.data.title}
+                    {post.data.encrypted && <span class="post-lock">需密码</span>}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+    ) : (
+      <p class="empty-state">暂无文章</p>
+    )}
+  </div>
+</Layout>

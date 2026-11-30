@@ -15,6 +15,7 @@ export const GET: APIRoute = async ({ site }) => {
     '/about/',
     '/works/',
     '/posts/',
+    '/archive/',
     '/tags/',
     ...tags.map(({ href }) => href),
     ...posts.map((post) => contentPath('posts', post)),

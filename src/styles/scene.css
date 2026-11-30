@@ -7,14 +7,6 @@
     z-index: -1;
     overflow: hidden;
   }
-  .scene-background-image {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: var(--site-background-image);
-    opacity: var(--site-background-opacity);
-  }
   .scene-sky {
     position: absolute;
     inset: 0;

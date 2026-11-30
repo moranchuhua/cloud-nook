@@ -5,7 +5,6 @@ import '../../styles/home.css';
 import { newestFirst, pinnedFirst } from '../../utils/content';
 
 import Layout from '../../layouts/Layout.astro';
-import Scene from '../Scene.astro';
 import Icon from '../Icon.astro';
 import WorkCard from '../WorkCard.astro';
 import PostRow from '../PostRow.astro';
@@ -15,7 +14,6 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
 
 <Layout>
   <section class="hero">
-    <Scene />
     <div class="hero-content container">
       <div class="hero-kicker hero-enter">
         <span></span> 欢迎来云间小筑坐坐
@@ -33,7 +31,7 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
         <em aria-hidden="true">✦</em>
       </h1>
       <p class="hero-intro hero-enter">
-        这里写做网页时遇到的问题，也记傍晚的云和过几天还会想起的小事。
+        这里记录平时遇到的问题，也记傍晚的云和过几天还会想起的小事。
       </p>
       <div class="hero-actions hero-enter">
         <a href="/posts/" class="button primary">
@@ -48,7 +46,7 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
     </div>
     <div class="hero-bottom">
       <i aria-hidden="true"></i>
-      <span>往下翻，看看最近的作品和文章</span>
+      <span>往下翻，看看最近的创作和文章</span>
     </div>
   </section>
   <div class="home-body container">
@@ -66,7 +64,7 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
       <div class="section-heading" data-reveal>
         <div>
           <h2>
-            最近的作品{' '}
+            最近的创作{' '}
             <span class="heading-decoration" aria-hidden="true">
               ✧
             </span>
@@ -103,7 +101,7 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
     <section class="hello-banner" data-reveal>
       <span aria-hidden="true">✦</span>
       <div>
-        <h2>首页为什么有一扇窗？</h2>
+        <h2>小筑原来有一扇窗</h2>
       </div>
       <a class="button secondary" href="/about/#about-window">
         看看窗景的由来 <Icon name="heart" size={17} />

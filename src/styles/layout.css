@@ -22,7 +22,6 @@
   .site-header {
     height: 88px;
     border-bottom: 1px solid var(--line);
-    background: var(--bg);
     position: relative;
     z-index: 20;
   }

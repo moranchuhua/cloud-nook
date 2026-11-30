@@ -5,17 +5,11 @@
     height: 730px;
     min-height: 660px;
     position: relative;
-    isolation: isolate;
     overflow: hidden;
-    background: var(--bg);
   }
   .hero-content {
     position: relative;
     padding-top: 103px;
-    pointer-events: none;
-  }
-  .hero-content a {
-    pointer-events: auto;
   }
   .hero-kicker {
     font-size: 12px;

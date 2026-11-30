@@ -2,7 +2,7 @@ export const profile = {
   nickname: '小凪',
   romanName: 'NAGI',
   siteName: '云间小筑',
-  description: '在云间，安放代码、创作与日常。',
+  description: '记录建站、网页动画和日常，也收录界面设计、互动实验与插画。',
   bio: '你好，我是小凪。喜欢把脑海里的小小宇宙，变成可以触碰的作品。这里收藏着我的创作练习、灵感碎片，还有一些平凡但闪闪发光的日常。',
   avatar: '/images/avatar.svg',
   note: '正在收集傍晚的云，和一些还没成形的灵感。下一站，想做一个会下雨的小房间。',

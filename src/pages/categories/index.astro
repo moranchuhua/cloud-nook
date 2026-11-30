@@ -7,7 +7,7 @@ import '../../styles/post-category-tree.css';
 import { buildPostCategoryIndex } from '../../utils/post-categories';
 
 const { roots } = await buildPostCategoryIndex(await getCollection('posts'));
-const description = '按分类浏览日常手记和技术教程。';
+const description = '按分类浏览技术教程、创作记录和生活随笔。';
 ---
 
 <Layout title="文章分类" description={description}>

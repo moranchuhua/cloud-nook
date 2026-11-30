@@ -108,7 +108,7 @@ test('标签总览去重，标签页按完整标签匹配并按日期倒序列�
   function findTagPage(name, count) {
     const links = [
       ...overview.matchAll(
-        /<a href="(\/tags\/[^"/]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇<\/small>/g,
+        /<a href="(\/tags\/[^"/]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇文章<\/small>/g,
       ),
     ];
     const matching = links.filter(([, , label]) => label === name);
@@ -118,7 +118,7 @@ test('标签总览去重，标签页按完整标签匹配并按日期倒序列�
     const page = pages.find(({ route }) => route === decodeURIComponent(href));
     assert.ok(page, href);
     assert.ok(page.html.includes(`<h1>${name}</h1>`), name);
-    assert.ok(page.html.includes(`共 ${count} 篇手记`), name);
+    assert.ok(page.html.includes(`共 ${count} 篇文章`), name);
     return page;
   }
 
@@ -150,7 +150,7 @@ test('多级文章分类保留一级地址，跨目录汇总，且区分同名�
   };
   const categoryLinks = (html) => [
     ...html.matchAll(
-      /<a href="(\/categories\/[^" ]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇<\/small>/g,
+      /<a href="(\/categories\/[^" ]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇文章<\/small>/g,
     ),
   ];
   const categoryFrom = (html, name, count) => {
@@ -199,7 +199,7 @@ test('多级文章分类保留一级地址，跨目录汇总，且区分同名�
   const ancestry = [];
   const nodes = new Map();
   for (const [token, href, , count] of tree.matchAll(
-    /<li>|<\/li>|<a href="(\/categories\/[^" ]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇<\/small>/g,
+    /<li>|<\/li>|<a href="(\/categories\/[^" ]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇文章<\/small>/g,
   )) {
     if (token === '<li>') ancestry.push(undefined);
     else if (token === '</li>') ancestry.pop();

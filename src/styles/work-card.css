@@ -43,17 +43,6 @@
   .work-card:hover .work-cover img {
     transform: scale(1.035);
   }
-  .work-label {
-    position: absolute;
-    top: 15px;
-    left: 16px;
-    font-size: 9px;
-    letter-spacing: 1.5px;
-    color: #334759;
-    background: #ffffffe0;
-    padding: 3px 9px;
-    border-radius: 3px;
-  }
   .work-open {
     position: absolute;
     right: 15px;

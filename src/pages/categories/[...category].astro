@@ -37,7 +37,7 @@ const title = [...ancestors.map((category) => category.name), name].join(' / ');
         ))}
       </nav>
       <h1>{name}</h1>
-      <p>共 {posts.length} 篇手记</p>
+      <p>共 {posts.length} 篇文章</p>
     </header>
     {children.length > 0 && (
       <section class="post-category-children" aria-label="子分类">

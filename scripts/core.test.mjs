@@ -160,14 +160,14 @@ test('搜索保留匹配与空状态，结果相同的关键词不会通知布�
     rows.map((row) => row.hidden),
     [false, true],
   );
-  assert.equal(count.textContent, '找到 1 篇手记');
+  assert.equal(count.textContent, '找到 1 篇文章');
   assert.equal(page.changes(), 1);
   search('找不到');
   assert.equal(empty.hidden, false);
-  assert.equal(count.textContent, '找到 0 篇手记');
+  assert.equal(count.textContent, '找到 0 篇文章');
   search('');
   assert.equal(empty.hidden, true);
-  assert.equal(count.textContent, '共 2 篇手记');
+  assert.equal(count.textContent, '共 2 篇文章');
   assert.equal(page.changes(), 3);
 });
 
@@ -187,12 +187,12 @@ test('文章目录筛选与关键词搜索同时生效', (t) => {
   );
 
   initializeSearch(page);
-  assert.equal(count.textContent, '找到 2 篇手记');
+  assert.equal(count.textContent, '找到 2 篇文章');
   folder.value = '/持续集成';
   folder.dispatchEvent(new Event('change'));
   assert.deepEqual(
     rows.map((row) => row.hidden),
     [true, false, true],
   );
-  assert.equal(count.textContent, '找到 1 篇手记');
+  assert.equal(count.textContent, '找到 1 篇文章');
 });

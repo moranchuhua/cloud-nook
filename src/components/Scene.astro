@@ -11,7 +11,7 @@ const sceneArtwork = artwork.replace(
 );
 ---
 
-<div class="scene" role="group" aria-label="原创插画：云间小筑的窗边，书桌、绿植与一只白猫">
+<div class="scene" role="group" aria-label="云间小筑的窗景，窗边有书桌、绿植和一只白猫">
   <div class="scene-sky"></div>
   <div class="scene-cloud cloud-one" aria-hidden="true"></div>
   <div class="scene-cloud cloud-two" aria-hidden="true"></div>
@@ -19,12 +19,9 @@ const sceneArtwork = artwork.replace(
     <div class="scene-art" set:html={sceneArtwork} />
   </div>
   <ParticleBackground variant="scene" />
-  <div class="scene-caption">
-    <span>空想放送局</span>
-    <small>OPEN YOUR LITTLE UNIVERSE</small>
-  </div>
-  <button class="scene-friend" aria-label="和窗边的小云猫说话" type="button">
-    <Icon name="spark" size={16} /> 戳戳窗边的小猫
+  <div class="scene-caption">云间窗景</div>
+  <button class="scene-friend" type="button">
+    <Icon name="spark" size={16} /> 和窗边的猫打个招呼
   </button>
   <div class="cat-dialog" role="status" hidden>
     今天的云很软，要一起发会儿呆吗？

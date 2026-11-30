@@ -5,13 +5,14 @@ import '../../styles/post-groups.css';
 import { buildPostTagIndex } from '../../utils/post-tags';
 
 const tags = await buildPostTagIndex(await getCollection('posts'));
+const description = '按标签查找相同主题的文章。';
 ---
 
-<Layout title="标签列表" description="按标签浏览日常手记。">
+<Layout title="标签列表" description={description}>
   <div class="container page-shell">
     <header class="page-header post-group-heading">
       <h1>标签列表</h1>
-      <p>按标签浏览相同主题的文章。</p>
+      <p>{description}</p>
       <span class="page-sticker" aria-hidden="true">
         #
       </span>
@@ -22,7 +23,7 @@ const tags = await buildPostTagIndex(await getCollection('posts'));
           <li>
             <a href={href}>
               <span>{name}</span>
-              <small>{posts.length} 篇</small>
+              <small>{posts.length} 篇文章</small>
             </a>
           </li>
         ))}

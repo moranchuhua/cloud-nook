@@ -42,9 +42,9 @@ const payload = post.data.encrypted
   <article class="container page-shell">
     <div class="article-top">
       <div class="breadcrumbs">
-        <a href="/">小筑</a>
+        <a href="/">首页</a>
         <span>/</span>
-        <a href="/posts/">日常手记</a>
+        <a href="/posts/">文章列表</a>
         {categoryPath.map(({ name, href }) => (
           <>
             <span>/</span>
@@ -59,7 +59,6 @@ const payload = post.data.encrypted
         <p>{post.data.description}</p>
         <div class="article-meta">
           <time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
-          <span>示例文章</span>
           <div class="tags">
             {post.data.tags.map((t) => (
               <span>{t}</span>
@@ -108,11 +107,11 @@ const payload = post.data.encrypted
   <dialog id="image-preview" class="image-preview" aria-label="图片预览">
     <div>
       <button type="button" autofocus>
-        关闭
+        关闭预览
       </button>
       <img alt="" hidden />
       <p role="status" hidden>
-        图片加载失败
+        图片加载失败，请关闭预览后重试。
       </p>
     </div>
   </dialog>

@@ -5,9 +5,8 @@ import type { CollectionEntry } from 'astro:content';
 interface Props {
   work: CollectionEntry<'works'>;
   index?: number;
-  showLabel?: boolean;
 }
-const { work, index = 0, showLabel = true } = Astro.props;
+const { work, index = 0 } = Astro.props;
 ---
 
 <div
@@ -18,14 +17,7 @@ const { work, index = 0, showLabel = true } = Astro.props;
 >
   <a class="work-card" href={contentPath('works', work)}>
     <div class="work-cover">
-      <img
-        src={work.data.cover}
-        width="800"
-        height="560"
-        loading="lazy"
-        alt={work.data.title + '原创示例封面'}
-      />
-      {showLabel && <span class="work-label">{work.data.label}</span>}
+      <img src={work.data.cover} width="800" height="560" loading="lazy" alt="" />
       <span class="work-open">查看作品 ↗</span>
     </div>
     <div class="work-info">

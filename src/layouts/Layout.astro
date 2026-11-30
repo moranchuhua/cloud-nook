@@ -14,7 +14,7 @@ interface Props {
 const { title, description = profile.description, reading = false } = Astro.props;
 const pageTitle = title
   ? `${title} · ${profile.siteName}`
-  : `${profile.siteName} · ${profile.nickname}的小小宇宙`;
+  : `${profile.siteName} · 代码、创作与日常`;
 const links = [
   ['/', '首页'],
   ['/about/', '关于'],
@@ -77,10 +77,7 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
             <Icon name="cloud" size={29} />
             <i>✦</i>
           </span>
-          <span>
-            {profile.siteName}
-            <small>CLOUD NOOK · CODE, ART & EVERYDAY LIFE</small>
-          </span>
+          <span>{profile.siteName}</span>
         </a>
         <nav aria-label="主导航">
           {links.map(([href, label]) => (
@@ -116,14 +113,11 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
       <slot />
     </main>
     <footer class="site-footer container">
-      <div>
-        <a href="/" class="footer-brand">
-          <Icon name="cloud" /> {profile.siteName}
-        </a>
-        <p>愿每一份微小的热爱，都有自己的栖息地。</p>
-      </div>
+      <a href="/" class="footer-brand">
+        <Icon name="cloud" /> {profile.siteName}
+      </a>
       <div class="footer-right">
-        {profile.socials.length ? (
+        {profile.socials.length > 0 && (
           <div class="socials">
             {profile.socials.map((s) => (
               <a href={s.url} target="_blank" rel="noopener noreferrer">
@@ -131,13 +125,10 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
               </a>
             ))}
           </div>
-        ) : (
-          <span>社交小窗 · 等待主人填入链接</span>
         )}
         <small>
-          © {new Date().getFullYear()} {profile.nickname} · 用代码写诗，用热爱发光
+          © {new Date().getFullYear()} {profile.nickname}
         </small>
-        <small class="sample-note">本站个人资料与内容均为可替换的创作示例</small>
       </div>
     </footer>
     <script>

@@ -59,7 +59,7 @@ export function initializeSearch({ on }: PageContext) {
       if (!hidden) count++;
     });
 
-    const message = `${query || folder ? '找到' : '共'} ${count} 篇手记`;
+    const message = `${query || folder ? '找到' : '共'} ${count} 篇文章`;
     if (label && label.textContent !== message) label.textContent = message;
     if (empty) setHidden(empty, count > 0);
     if (changed) document.dispatchEvent(new Event('cloud:layout-change'));

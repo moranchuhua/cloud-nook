@@ -7,13 +7,14 @@ import Layout from '../../layouts/Layout.astro';
 import WorkCard from '../WorkCard.astro';
 const works = (await getCollection('works')).sort(newestFirst);
 const categories = ['', ...new Set(works.map((w) => w.data.category))];
+const description = '浏览界面设计、互动实验和场景插画。';
 ---
 
-<Layout title="创作展览" description="界面、互动与插画练习。把小小的灵感，变成可以看见的作品。">
+<Layout title="创作展览" description={description}>
   <div class="container page-shell">
     <header class="page-header">
       <h1>创作展览</h1>
-      <p>浏览界面设计、互动实验和场景插画。</p>
+      <p>{description}</p>
       <span class="page-sticker" aria-hidden="true">
         ✧
       </span>
@@ -25,13 +26,12 @@ const categories = ['', ...new Set(works.map((w) => w.data.category))];
         </button>
       ))}
       <span class="result-count" aria-live="polite">
-        共<span id="work-count">{works.length}</span>
-        件示例作品
+        共 <span id="work-count">{works.length}</span> 件作品
       </span>
     </div>
     <div class="works-grid" id="work-grid">
       {works.map((work, index) => (
-        <WorkCard work={work} index={index} showLabel={false} />
+        <WorkCard work={work} index={index} />
       ))}
     </div>
   </div>

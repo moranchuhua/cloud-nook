@@ -64,14 +64,12 @@
   }
   .hero-intro {
     margin-top: 29px;
+    max-width: 28em;
+    text-wrap: balance;
     line-height: 2.1;
     color: #61738a;
     letter-spacing: 0.8px;
     font-size: 16px;
-  }
-  .hero-intro strong {
-    font-weight: 600;
-    color: #3f6380;
   }
   .tiny-wave {
     color: #b7a6bc;
@@ -81,29 +79,6 @@
     display: flex;
     gap: 16px;
     margin-top: 29px;
-  }
-  .hero-foot {
-    margin-top: 40px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 11px;
-    color: #8191a4;
-    letter-spacing: 1px;
-  }
-  .little-star {
-    font-size: 20px;
-    color: #8daec3;
-  }
-  .foot-line {
-    width: 34px;
-    height: 1px;
-    background: #cad6df;
-    margin: 0 7px;
-  }
-  .hero-foot > span:last-child {
-    font-size: 9px;
-    letter-spacing: 2px;
   }
   .hero-bottom {
     position: absolute;
@@ -118,23 +93,11 @@
     white-space: nowrap;
     letter-spacing: 1px;
   }
-  .hero-bottom > span:first-child {
-    font-size: 8px;
-    letter-spacing: 2px;
-  }
   .hero-bottom i {
     height: 31px;
     width: 1px;
     background: var(--muted);
     opacity: 0.4;
-  }
-  .hero-coordinate {
-    position: absolute;
-    bottom: 28px;
-    right: 4%;
-    font-size: 8px;
-    letter-spacing: 2px;
-    color: #8391a3;
   }
   .home-body {
     padding-top: 35px;
@@ -170,11 +133,6 @@
     font-size: 13px;
     font-weight: 500;
   }
-  .status-title small {
-    font-size: 8px;
-    letter-spacing: 1px;
-    color: var(--muted);
-  }
   .status-dot {
     width: 6px;
     height: 6px;
@@ -208,12 +166,6 @@
     letter-spacing: 2px;
     margin: 8px 0 10px;
   }
-  .section-heading p,
-  .journal-aside p {
-    color: var(--muted);
-    font-size: 14px;
-    letter-spacing: 0.5px;
-  }
   .heading-decoration {
     font-family: serif;
     font-size: 33px;
@@ -241,28 +193,6 @@
   .journal-aside .text-link {
     margin-top: 16px;
   }
-  .paper-doodle {
-    font-family: Georgia, serif;
-    font-style: italic;
-    line-height: 1.7;
-    font-size: 16px;
-    color: #8c9eb0;
-    transform: rotate(-9deg);
-    margin: 30px 0 0 40px;
-    width: max-content;
-    position: relative;
-  }
-  .paper-doodle span {
-    font-size: 12px;
-  }
-  .paper-doodle i {
-    position: absolute;
-    right: -50px;
-    top: 7px;
-    font-size: 40px;
-    font-style: normal;
-    color: #d4b1c2;
-  }
   .hello-banner {
     border-block: 1px solid var(--line);
     display: flex;
@@ -280,20 +210,14 @@
     letter-spacing: 1px;
     margin: 6px 0;
   }
-  .hello-banner p {
-    font-size: 12px;
-    color: var(--muted);
-  }
   .hello-banner .button {
     margin-left: auto;
     font-size: 12px;
   }
   [data-theme='dark'] .hero-kicker,
-  [data-theme='dark'] .hero-intro,
-  [data-theme='dark'] .hero-foot {
+  [data-theme='dark'] .hero-intro {
     color: #afbed4;
   }
-  [data-theme='dark'] .hero-intro strong,
   [data-theme='dark'] .dream-word {
     color: #b5c9ee;
   }
@@ -330,9 +254,6 @@
     }
     .journal-section {
       gap: 35px;
-    }
-    .status-title small {
-      display: none;
     }
     .hello-banner {
       gap: 20px;
@@ -375,13 +296,6 @@
       gap: 10px;
       margin-top: 24px;
     }
-    .hero-foot {
-      margin-top: 23px;
-      font-size: 10px;
-    }
-    .hero-coordinate {
-      display: none;
-    }
     .hero-bottom {
       bottom: 12px;
       gap: 12px;
@@ -404,10 +318,6 @@
     }
     .status-title strong {
       font-size: 12px;
-    }
-    .status-title small {
-      display: block;
-      font-size: 8px;
     }
     .status-strip p {
       padding: 0;
@@ -433,10 +343,6 @@
       font-size: 24px;
       letter-spacing: 1px;
     }
-    .section-heading p {
-      max-width: 240px;
-      font-size: 13px;
-    }
     .heading-decoration {
       font-size: 25px;
       margin-left: 2px;
@@ -448,18 +354,6 @@
     }
     .journal-aside h2 {
       font-size: 28px;
-    }
-    .journal-aside h2 br {
-      display: none;
-    }
-    .journal-aside p {
-      font-size: 13px;
-    }
-    .journal-aside p br {
-      display: none;
-    }
-    .paper-doodle {
-      display: none;
     }
     .journal-aside .text-link {
       margin-top: 10px;
@@ -476,13 +370,6 @@
     .hello-banner h2 {
       font-size: 17px;
       letter-spacing: 0;
-    }
-    .hello-banner p {
-      font-size: 11px;
-    }
-    .hello-banner .eyebrow {
-      font-size: 8px;
-      letter-spacing: 0.4px;
     }
     .hello-banner .button {
       margin-left: 42px;

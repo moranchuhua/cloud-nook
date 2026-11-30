@@ -30,44 +30,32 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
             <path d="M3 14Q145-5 332 10M50 19Q178 5 286 15" />
           </svg>
         </span>
-        <em>✦</em>
+        <em aria-hidden="true">✦</em>
       </h1>
       <p class="hero-intro hero-enter">
-        写傍晚的云，也写做网页时试过的小点子。
-        <br />
-        那些当时觉得寻常、过几天还会想起的事，也记上几笔。
+        这里写做网页时遇到的问题，也记傍晚的云和过几天还会想起的小事。
       </p>
       <div class="hero-actions hero-enter">
         <a href="/posts/" class="button primary">
           <Icon name="book" size={18} />
-          翻翻手记
+          浏览文章
         </a>
         <a href="/about/" class="button secondary">
           <Icon name="person" size={18} />
-          了解这个小站
+          关于这个小站
         </a>
-      </div>
-      <div class="hero-foot hero-enter">
-        <span class="little-star">✧</span> 保持好奇，慢慢生长
-        <span class="foot-line"></span>
-        <span>EST. 2026</span>
       </div>
     </div>
     <div class="hero-bottom">
-      <span>SCROLL TO EXPLORE</span>
-      <i></i>
-      <span>往下翻，看看最近的作品和手记</span>
+      <i aria-hidden="true"></i>
+      <span>往下翻，看看最近的作品和文章</span>
     </div>
-    <span class="hero-coordinate" aria-hidden="true">
-      35° DREAM / 139° WONDER
-    </span>
   </section>
   <div class="home-body container">
     <aside class="status-strip" data-reveal>
       <div class="status-title">
         <span class="status-dot"></span>
         <strong>小筑近况</strong>
-        <small>NOW & THEN</small>
       </div>
       <p>{profile.note}</p>
       <span class="status-flower" aria-hidden="true">
@@ -77,14 +65,15 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
     <section class="section works-section">
       <div class="section-heading" data-reveal>
         <div>
-          <span class="eyebrow">LITTLE THINGS, MADE WITH LOVE</span>
           <h2>
-            灵感，悄悄落地 <span class="heading-decoration">✧</span>
+            最近的作品{' '}
+            <span class="heading-decoration" aria-hidden="true">
+              ✧
+            </span>
           </h2>
-          <p>把脑海里的奇思妙想，变成看得见的模样。</p>
         </div>
         <a href="/works/" class="text-link">
-          所有作品 <span>＋</span>
+          查看全部作品 <span aria-hidden="true">＋</span>
         </a>
       </div>
       <div class="works-grid">
@@ -95,27 +84,15 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
     </section>
     <section class="section journal-section">
       <div class="journal-aside" data-reveal>
-        <span class="eyebrow">NOTES FROM MY LITTLE WORLD</span>
         <h2>
-          寄给日常的
-          <br />
-          一封封信
-          <span class="pink-star">✶</span>
+          最近的文章
+          <span class="pink-star" aria-hidden="true">
+            ✶
+          </span>
         </h2>
-        <p>
-          一点灵感，一些碎碎念。
-          <br />
-          记录认真生活的证据。
-        </p>
         <a href="/posts/" class="text-link">
-          翻开全部手记 <span>＋</span>
+          查看全部文章 <span aria-hidden="true">＋</span>
         </a>
-        <div class="paper-doodle" aria-hidden="true">
-          Dear life,
-          <br />
-          <span>stay curious.</span>
-          <i>♡</i>
-        </div>
       </div>
       <div class="post-list">
         {posts.slice(0, 3).map((post) => (
@@ -126,12 +103,10 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
     <section class="hello-banner" data-reveal>
       <span aria-hidden="true">✦</span>
       <div>
-        <span class="eyebrow">NICE TO MEET YOU, FELLOW DREAMER</span>
-        <h2>世界很大，能在这里遇见真好。</h2>
-        <p>如果你也喜欢天空、故事，和那些无用却美好的事。</p>
+        <h2>首页为什么有一扇窗？</h2>
       </div>
-      <a class="button secondary" href="/about/">
-        关于云间小筑 <Icon name="heart" size={17} />
+      <a class="button secondary" href="/about/#about-window">
+        看看窗景的由来 <Icon name="heart" size={17} />
       </a>
     </section>
   </div>

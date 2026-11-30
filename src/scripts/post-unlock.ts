@@ -55,7 +55,7 @@ export function initializePostUnlock({ on, signal }: PageContext, onUnlock: () =
 
   const payload = parsePayload(raw);
   if (!payload) {
-    status.textContent = '无法读取加密正文，请刷新后重试。';
+    status.textContent = '无法读取加密正文，请刷新页面后重试。';
     return true;
   }
 
@@ -138,7 +138,7 @@ export function initializePostUnlock({ on, signal }: PageContext, onUnlock: () =
       await cache?.save(key, signal);
     } catch {
       if (signal.aborted) return;
-      status.textContent = '无法解锁，请检查密码后重试。';
+      status.textContent = '解锁失败，请检查密码后重试。';
       fields.disabled = false;
       input.focus();
       return;

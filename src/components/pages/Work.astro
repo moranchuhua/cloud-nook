@@ -16,7 +16,7 @@ const { Content, headings } = await render(work);
   <article class="container page-shell">
     <div class="article-top">
       <div class="breadcrumbs">
-        <a href="/">小筑</a>
+        <a href="/">首页</a>
         <span>/</span>
         <a href="/works/">创作展览</a>
         <span>/</span>
@@ -27,7 +27,6 @@ const { Content, headings } = await render(work);
         <p>{work.data.description}</p>
         <div class="article-meta">
           <time datetime={work.data.date.toISOString()}>{work.data.date.getUTCFullYear()}</time>
-          <span>概念示例 · 非商业项目</span>
           <div class="tags">
             {work.data.tags.map((t) => (
               <span>{t}</span>
@@ -40,7 +39,7 @@ const { Content, headings } = await render(work);
         src={work.data.cover}
         width="800"
         height="560"
-        alt={work.data.title + '原创概念封面'}
+        alt={`《${work.data.title}》的封面`}
       />
     </div>
     <div class="article-layout">
@@ -49,14 +48,11 @@ const { Content, headings } = await render(work);
           <Content />
         </div>
         <div class="article-nav">
-          <a href="/works/">
-            <span>回到陈列室</span>
-            继续发现其他作品
-          </a>
+          <a href="/works/">返回创作展览</a>
         </div>
       </div>
       <aside class="toc" aria-label="作品目录">
-        <h2>创作档案</h2>
+        <h2>目录</h2>
         {headings
           .filter((h) => h.depth < 4)
           .map((h) => (

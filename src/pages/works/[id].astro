@@ -1,7 +1,13 @@
 ---
 import Page from '../../components/pages/Work.astro';
-import { workPaths } from '../../i18n/routing';
-export const getStaticPaths = () => workPaths('zh-cn');
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  return (await getCollection('works')).map((work) => ({
+    params: { id: work.id },
+    props: { work },
+  }));
+}
 ---
 
 <Page {...Astro.props} />

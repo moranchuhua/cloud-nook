@@ -1,23 +1,20 @@
 ---
+import { getCollection } from 'astro:content';
 import '../../styles/posts.css';
-import { getLocale, localizedCollection } from '../../i18n/routing';
-import { createTranslator, postCount } from '../../i18n/messages';
 import { newestFirst } from '../../utils/content';
 
 import Layout from '../../layouts/Layout.astro';
 import PostRow from '../PostRow.astro';
 import Icon from '../Icon.astro';
-const locale = getLocale(Astro.url);
-const t = createTranslator(locale);
-const posts = (await localizedCollection('posts', locale)).sort(newestFirst);
+const posts = (await getCollection('posts')).sort(newestFirst);
 ---
 
-<Layout title={t('日常手记')} description={t('创作过程、代码笔记与生活碎片，寄给日常的一封封信。')}>
+<Layout title="日常手记" description="创作过程、代码笔记与生活碎片，寄给日常的一封封信。">
   <div class="container page-shell list-page">
     <header class="page-header">
       <span class="eyebrow">A FEW WORDS, A LITTLE WONDER</span>
-      <h1>{t('日常的边角料')}</h1>
-      <p>{t('写下看过的云、遇到的问题，和不想忘记的小事。')}</p>
+      <h1>日常的边角料</h1>
+      <p>写下看过的云、遇到的问题，和不想忘记的小事。</p>
       <span class="page-sticker" aria-hidden="true">
         ✎
       </span>
@@ -27,21 +24,21 @@ const posts = (await localizedCollection('posts', locale)).sort(newestFirst);
       <input
         id="post-search"
         type="search"
-        placeholder={t('找一找标题、摘要或标签…')}
-        aria-label={t('搜索文章标题、摘要或标签')}
+        placeholder="找一找标题、摘要或标签…"
+        aria-label="搜索文章标题、摘要或标签"
         autocomplete="off"
       />
     </label>
     <p class="result-count" aria-live="polite" id="search-count">
-      {postCount(locale, posts.length)}
+      共 {posts.length} 篇手记
     </p>
     <div class="post-list" style="margin-top:16px">
       {posts.map((post) => (
-        <PostRow locale={locale} post={post} />
+        <PostRow post={post} />
       ))}
     </div>
     <p id="search-empty" class="empty-state" hidden>
-      {t('还没找到这片云，换个关键词试试吧。')}
+      还没找到这片云，换个关键词试试吧。
     </p>
   </div>
 </Layout>

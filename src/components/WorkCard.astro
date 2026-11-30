@@ -1,20 +1,17 @@
 ---
+import { contentPath } from '../utils/content';
 import '../styles/work-card.css';
-import { createTranslator, type Locale } from '../i18n/messages';
-import { contentPath } from '../i18n/routing';
 import type { CollectionEntry } from 'astro:content';
 interface Props {
-  locale: Locale;
   work: CollectionEntry<'works'>;
   index?: number;
 }
-const { locale, work, index = 0 } = Astro.props;
-const t = createTranslator(locale);
+const { work, index = 0 } = Astro.props;
 ---
 
 <a
   class="work-card"
-  href={contentPath(locale, 'works', work)}
+  href={contentPath('works', work)}
   data-reveal
   data-category={work.data.category}
   style={`--card-color:${work.data.color};--delay:${index * 0.1}s`}
@@ -25,10 +22,10 @@ const t = createTranslator(locale);
       width="800"
       height="560"
       loading="lazy"
-      alt={work.data.title + t('原创示例封面')}
+      alt={work.data.title + '原创示例封面'}
     />
     <span class="work-label">{work.data.label}</span>
-    <span class="work-open">{t('查看作品 ↗')}</span>
+    <span class="work-open">查看作品 ↗</span>
   </div>
   <div class="work-info">
     <span class="eyebrow">

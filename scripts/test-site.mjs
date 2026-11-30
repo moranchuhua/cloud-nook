@@ -9,12 +9,12 @@ for (const [mode, site] of [
   ['no-site', ''],
   ['with-site', 'https://example.com'],
 ]) {
-  const output = path.join(root, '.astro', `i18n-${mode}`);
+  const output = path.join(root, '.astro', `site-${mode}`);
   const env = {
     ...process.env,
     ASTRO_TELEMETRY_DISABLED: '1',
-    I18N_EXPECT_SITE: site,
-    I18N_BUILD_DIR: output,
+    SITE_TEST_EXPECT_SITE: site,
+    SITE_TEST_BUILD_DIR: output,
   };
   for (const args of [
     [
@@ -25,7 +25,7 @@ for (const [mode, site] of [
       '--outDir',
       output,
     ],
-    ['--test', 'scripts/i18n.test.mjs'],
+    ['--test', 'scripts/site.test.mjs'],
   ]) {
     // 直接调用 Node，避免 Windows 的 cmd 转义和 npm 子命令差异。
     const result = spawnSync(process.execPath, args, { cwd: root, env, stdio: 'inherit' });

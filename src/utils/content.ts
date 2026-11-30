@@ -22,3 +22,7 @@ export function formatPostMonth(date: Date): string {
 export function formatPostDay(date: Date): string {
   return String(date.getUTCDate()).padStart(2, '0');
 }
+
+export function contentPath(collection: 'posts' | 'works', entry: { id: string }): string {
+  return `/${collection}/${entry.id}/`;
+}

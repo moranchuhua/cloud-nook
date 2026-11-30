@@ -1,10 +1,6 @@
 @import './layers.css';
 
 @layer components {
-  html[lang='en'] .scene-caption {
-    writing-mode: horizontal-tb;
-    letter-spacing: 2px;
-  }
   .scene {
     position: absolute;
     inset: 0;

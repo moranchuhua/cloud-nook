@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { activeHeadingIndex, readingProgress } from '../src/scripts/reading-position.ts';
-import { validateLocalizedEntries } from '../src/utils/content-validation.ts';
 
 test('短文全部可见即完成，尚未进入视口时为零', () => {
   assert.equal(readingProgress(400, 200, 900), 1);
@@ -34,19 +33,4 @@ test('正文末尾标题无需到达顶部阅读线；锚点容许 CSS 留白与
   assert.equal(activeHeadingIndex(tops, completed ? 566 : 100), 4);
   // 标题停在 130.2px，减去自身 30px 的 scroll-margin 后，应命中 100px 阅读线。
   assert.equal(activeHeadingIndex([130.2 - 30, 500], 100), 0);
-});
-
-test('中英文可以共享 slug，但目录与语言必须一致且路由不可重复', () => {
-  const zh = { id: 'hello', data: { locale: 'zh-cn' } };
-  const en = { id: 'en/hello', data: { locale: 'en' } };
-  assert.doesNotThrow(() => validateLocalizedEntries('posts', [zh, en]));
-  assert.throws(
-    () => validateLocalizedEntries('posts', [{ ...en, data: { locale: 'zh-cn' } }]),
-    /en\/hello.*locale.*en/,
-  );
-  assert.throws(
-    () => validateLocalizedEntries('works', [{ ...zh, data: { locale: 'en' } }]),
-    /works\/hello.*locale/,
-  );
-  assert.throws(() => validateLocalizedEntries('posts', [zh, zh]), /重复的内容路由/);
 });

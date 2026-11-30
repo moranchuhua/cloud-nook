@@ -1,7 +1,7 @@
 ---
+import { profile } from '../../config/site';
+import { getCollection } from 'astro:content';
 import '../../styles/home.css';
-import { getLocale, localePath, localizedCollection } from '../../i18n/routing';
-import { createTranslator } from '../../i18n/messages';
 import { newestFirst } from '../../utils/content';
 
 import Layout from '../../layouts/Layout.astro';
@@ -9,30 +9,23 @@ import Scene from '../Scene.astro';
 import Icon from '../Icon.astro';
 import WorkCard from '../WorkCard.astro';
 import PostRow from '../PostRow.astro';
-import { localizedProfile } from '../../i18n/profile';
-const locale = getLocale(Astro.url);
-const t = createTranslator(locale);
-const url = (path: string) => localePath(locale, path);
-const profile = localizedProfile(locale);
-const works = (await localizedCollection('works', locale)).sort(newestFirst);
-const posts = (await localizedCollection('posts', locale)).sort(newestFirst);
+const works = (await getCollection('works')).sort(newestFirst);
+const posts = (await getCollection('posts')).sort(newestFirst);
 ---
 
 <Layout>
   <section class="hero">
-    <Scene locale={locale} />
+    <Scene />
     <div class="hero-content container">
       <div class="hero-kicker hero-enter">
-        <span></span> {t('欢迎来云间小筑坐坐')}
+        <span></span> 欢迎来云间小筑坐坐
       </div>
       <h1 class="hero-enter">
-        {t('把日常，')}
+        把日常，
         <br />
-        {t('过成')}
-
+        过成
         <span class="dream-word">
-          {t('小小的冒险')}
-
+          小小的冒险
           <svg viewBox="0 0 340 20" aria-hidden="true">
             <path d="M3 14Q145-5 332 10M50 19Q178 5 286 15" />
           </svg>
@@ -40,24 +33,24 @@ const posts = (await localizedCollection('posts', locale)).sort(newestFirst);
         <em>✦</em>
       </h1>
       <p class="hero-intro hero-enter">
-        {t('你好，我是')} <strong>{profile.nickname}</strong> <span class="tiny-wave">〰</span>
+        你好，我是 <strong>{profile.nickname}</strong> <span class="tiny-wave">〰</span>
         <br />
-        {t('在代码与画笔之间，收集生活的闪光。')}
+        在代码与画笔之间，收集生活的闪光。
         <br />
-        {t('这里是我的创作角落，也是与你相遇的地方。')}
+        这里是我的创作角落，也是与你相遇的地方。
       </p>
       <div class="hero-actions hero-enter">
-        <a href={url('/works/')} class="button primary">
+        <a href="/works/" class="button primary">
           <Icon name="spark" size={18} />
-          {t('探索我的作品')}
+          探索我的作品
         </a>
-        <a href={url('/about/')} class="button secondary">
+        <a href="/about/" class="button secondary">
           <Icon name="person" size={18} />
-          {t('认识一下我')}
+          认识一下我
         </a>
       </div>
       <div class="hero-foot hero-enter">
-        <span class="little-star">✧</span> {t('保持好奇，慢慢生长')}
+        <span class="little-star">✧</span> 保持好奇，慢慢生长
         <span class="foot-line"></span>
         <span>EST. 2026</span>
       </div>
@@ -65,7 +58,7 @@ const posts = (await localizedCollection('posts', locale)).sort(newestFirst);
     <div class="hero-bottom">
       <span>SCROLL TO EXPLORE</span>
       <i></i>
-      <span>{t('往下翻，还有好多小事想分享')}</span>
+      <span>往下翻，还有好多小事想分享</span>
     </div>
     <span class="hero-coordinate" aria-hidden="true">
       35° DREAM / 139° WONDER
@@ -75,7 +68,7 @@ const posts = (await localizedCollection('posts', locale)).sort(newestFirst);
     <aside class="status-strip" data-reveal>
       <div class="status-title">
         <span class="status-dot"></span>
-        <strong>{t('小筑近况')}</strong>
+        <strong>小筑近况</strong>
         <small>NOW & THEN</small>
       </div>
       <p>{profile.note}</p>
@@ -88,17 +81,17 @@ const posts = (await localizedCollection('posts', locale)).sort(newestFirst);
         <div>
           <span class="eyebrow">LITTLE THINGS, MADE WITH LOVE</span>
           <h2>
-            {t('灵感，悄悄落地')} <span class="heading-decoration">✧</span>
+            灵感，悄悄落地 <span class="heading-decoration">✧</span>
           </h2>
-          <p>{t('把脑海里的奇思妙想，变成看得见的模样。')}</p>
+          <p>把脑海里的奇思妙想，变成看得见的模样。</p>
         </div>
-        <a href={url('/works/')} class="text-link">
-          {t('所有作品')} <span>＋</span>
+        <a href="/works/" class="text-link">
+          所有作品 <span>＋</span>
         </a>
       </div>
       <div class="works-grid">
         {works.slice(0, 3).map((work, index) => (
-          <WorkCard locale={locale} work={work} index={index} />
+          <WorkCard work={work} index={index} />
         ))}
       </div>
     </section>
@@ -106,19 +99,18 @@ const posts = (await localizedCollection('posts', locale)).sort(newestFirst);
       <div class="journal-aside" data-reveal>
         <span class="eyebrow">NOTES FROM MY LITTLE WORLD</span>
         <h2>
-          {t('寄给日常的')}
-          {locale === 'en' ? ' ' : ''}
+          寄给日常的
           <br />
-          {t('一封封信')}
+          一封封信
           <span class="pink-star">✶</span>
         </h2>
         <p>
-          {t('一点灵感，一些碎碎念。')}
+          一点灵感，一些碎碎念。
           <br />
-          {t('记录认真生活的证据。')}
+          记录认真生活的证据。
         </p>
-        <a href={url('/posts/')} class="text-link">
-          {t('翻开全部手记')} <span>＋</span>
+        <a href="/posts/" class="text-link">
+          翻开全部手记 <span>＋</span>
         </a>
         <div class="paper-doodle" aria-hidden="true">
           Dear life,
@@ -129,7 +121,7 @@ const posts = (await localizedCollection('posts', locale)).sort(newestFirst);
       </div>
       <div class="post-list">
         {posts.slice(0, 3).map((post) => (
-          <PostRow locale={locale} post={post} />
+          <PostRow post={post} />
         ))}
       </div>
     </section>
@@ -137,11 +129,11 @@ const posts = (await localizedCollection('posts', locale)).sort(newestFirst);
       <span aria-hidden="true">✦</span>
       <div>
         <span class="eyebrow">NICE TO MEET YOU, FELLOW DREAMER</span>
-        <h2>{t('世界很大，能在这里遇见真好。')}</h2>
-        <p>{t('如果你也喜欢天空、故事，和那些无用却美好的事。')}</p>
+        <h2>世界很大，能在这里遇见真好。</h2>
+        <p>如果你也喜欢天空、故事，和那些无用却美好的事。</p>
       </div>
-      <a class="button secondary" href={url('/about/')}>
-        {t('来认识一下吧')} <Icon name="heart" size={17} />
+      <a class="button secondary" href="/about/">
+        来认识一下吧 <Icon name="heart" size={17} />
       </a>
     </section>
   </div>

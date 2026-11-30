@@ -1,4 +1,3 @@
-import { postCount, type Locale } from '../i18n/messages';
 import type { PageContext } from './lifecycle';
 
 export function initializeFilters({ on }: PageContext) {
@@ -22,19 +21,18 @@ export function initializeFilters({ on }: PageContext) {
 }
 
 export function initializeSearch({ on }: PageContext) {
-  const locale: Locale = document.documentElement.lang === 'en' ? 'en' : 'zh-cn';
   const input = document.querySelector<HTMLInputElement>('#post-search');
   if (!input) return;
 
   const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-search]'), (element) => ({
     element,
-    text: (element.dataset.search ?? '').toLocaleLowerCase(locale),
+    text: (element.dataset.search ?? '').toLocaleLowerCase('zh-CN'),
   }));
   const label = document.getElementById('search-count');
   const empty = document.getElementById('search-empty');
 
   const search = () => {
-    const query = input.value.trim().toLocaleLowerCase(locale);
+    const query = input.value.trim().toLocaleLowerCase('zh-CN');
     let count = 0;
     let changed = false;
 
@@ -47,7 +45,7 @@ export function initializeSearch({ on }: PageContext) {
       if (!hidden) count++;
     });
 
-    if (label) label.textContent = postCount(locale, count, Boolean(query));
+    if (label) label.textContent = `${query ? '找到' : '共'} ${count} 篇手记`;
     if (empty) empty.hidden = count > 0;
     if (changed) document.dispatchEvent(new Event('cloud:layout-change'));
   };

@@ -1,7 +1,15 @@
 ---
 import Page from '../../components/pages/Post.astro';
-import { postPaths } from '../../i18n/routing';
-export const getStaticPaths = () => postPaths('zh-cn');
+import { getCollection } from 'astro:content';
+import { oldestFirst } from '../../utils/content';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts')).sort(oldestFirst);
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: { post, prev: posts[index - 1], next: posts[index + 1] },
+  }));
+}
 ---
 
 <Page {...Astro.props} />

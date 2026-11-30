@@ -1,4 +1,3 @@
-// 默认中文资料；英文资料由 i18n/profile.ts 提供，修改个人信息时应同步维护。
 export const profile = {
   nickname: '小凪',
   romanName: 'NAGI',

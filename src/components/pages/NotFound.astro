@@ -1,24 +1,16 @@
 ---
 import '../../styles/not-found.css';
-import { getLocale, localePath } from '../../i18n/routing';
-import { createTranslator } from '../../i18n/messages';
 import Layout from '../../layouts/Layout.astro';
-const locale = getLocale(Astro.url);
-const t = createTranslator(locale);
-const url = (path: string) => localePath(locale, path);
 ---
 
-<Layout
-  title={t('这朵云暂时迷路了')}
-  description={t('这里没有找到你想看的页面，回云间小筑歇一会儿吧。')}
->
+<Layout title="这朵云暂时迷路了" description="这里没有找到你想看的页面，回云间小筑歇一会儿吧。">
   <section class="container not-found">
-    <img src="/images/avatar.svg" width="300" height="300" alt={t('小凪正在等待你回来')} />
+    <img src="/images/avatar.svg" width="300" height="300" alt="小凪正在等待你回来" />
     <div class="error-cloud">404</div>
-    <h1>{t('咦，这朵云飘到哪里去了？')}</h1>
-    <p>{t('你寻找的页面可能已经搬家，或还没来得及写好。先回小筑坐坐吧。')}</p>
-    <a class="button primary" href={url('/')}>
-      {t('返回首页')}
+    <h1>咦，这朵云飘到哪里去了？</h1>
+    <p>你寻找的页面可能已经搬家，或还没来得及写好。先回小筑坐坐吧。</p>
+    <a class="button primary" href="/">
+      返回首页
     </a>
   </section>
 </Layout>

@@ -1,18 +1,6 @@
 @import './layers.css';
 
 @layer components {
-  html[lang='en'] .hero h1 {
-    font-size: clamp(38px, 4vw, 58px);
-    letter-spacing: 0;
-    line-height: 1.4;
-  }
-  html[lang='en'] .hero-intro {
-    max-width: 520px;
-    letter-spacing: 0;
-  }
-  html[lang='en'] .hero-kicker {
-    letter-spacing: 0.5px;
-  }
   .hero {
     height: 730px;
     min-height: 660px;
@@ -354,33 +342,6 @@
     }
   }
   @media (max-width: 760px) {
-    html[lang='en'] .hero h1 {
-      font-size: clamp(27px, 7.6vw, 39px);
-      letter-spacing: 0;
-    }
-    html[lang='en'] .journal-aside h2 {
-      font-size: clamp(22px, 6.5vw, 28px);
-      letter-spacing: 0;
-    }
-    html[lang='en'] .hero-bottom span:last-child {
-      max-width: 150px;
-      white-space: normal;
-      letter-spacing: 0.5px;
-      text-align: right;
-    }
-    html[lang='en'] .hero-actions .button {
-      font-size: 11px;
-      letter-spacing: 0;
-      padding-inline: 12px;
-    }
-    html[lang='en'] .hero-intro {
-      font-size: 13px;
-      max-width: 340px;
-    }
-    html[lang='en'] .hero-kicker {
-      font-size: 9px;
-      letter-spacing: 0;
-    }
     .hero {
       height: 815px;
       min-height: 0;

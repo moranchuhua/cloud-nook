@@ -1,24 +1,21 @@
 import type { APIRoute } from 'astro';
-import { locales, localePath, contentPath, localizedCollection } from '../i18n/routing';
+import { getCollection } from 'astro:content';
+import { contentPath } from '../utils/content';
 export const GET: APIRoute = async ({ site }) => {
   // 静态端点在构建时执行，只收录真正生成的页面，不收录错误页。
   if (!site)
     return new Response('<!-- Set SITE_URL to a real domain to generate the sitemap. -->', {
       headers: { 'Content-Type': 'application/xml' },
     });
-  const routes = (
-    await Promise.all(
-      locales.map(async (locale) => [
-        ...['/', '/about/', '/works/', '/posts/'].map((path) => localePath(locale, path)),
-        ...(await localizedCollection('posts', locale)).map((post) =>
-          contentPath(locale, 'posts', post),
-        ),
-        ...(await localizedCollection('works', locale)).map((work) =>
-          contentPath(locale, 'works', work),
-        ),
-      ]),
-    )
-  ).flat();
+  const [posts, works] = await Promise.all([getCollection('posts'), getCollection('works')]);
+  const routes = [
+    '/',
+    '/about/',
+    '/works/',
+    '/posts/',
+    ...posts.map((post) => contentPath('posts', post)),
+    ...works.map((work) => contentPath('works', work)),
+  ];
   const escape = (s: string) =>
     s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
   return new Response(

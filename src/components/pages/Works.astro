@@ -1,45 +1,38 @@
 ---
+import { getCollection } from 'astro:content';
 import '../../styles/works.css';
-import { getLocale, localizedCollection } from '../../i18n/routing';
-import { createTranslator } from '../../i18n/messages';
 import { newestFirst } from '../../utils/content';
 
 import Layout from '../../layouts/Layout.astro';
 import WorkCard from '../WorkCard.astro';
-const locale = getLocale(Astro.url);
-const t = createTranslator(locale);
-const works = (await localizedCollection('works', locale)).sort(newestFirst);
+const works = (await getCollection('works')).sort(newestFirst);
 const categories = ['', ...new Set(works.map((w) => w.data.category))];
 ---
 
-<Layout
-  title={t('作品陈列室')}
-  description={t('界面、互动与插画练习。把小小的灵感，变成可以看见的作品。')}
->
+<Layout title="作品陈列室" description="界面、互动与插画练习。把小小的灵感，变成可以看见的作品。">
   <div class="container page-shell">
     <header class="page-header">
       <span class="eyebrow">THE THINGS I DREAM & MAKE</span>
-      <h1>{t('灵感陈列室')}</h1>
-      <p>{t('一些认真做过的小东西。关于想象力，也关于从零开始的勇气。')}</p>
+      <h1>灵感陈列室</h1>
+      <p>一些认真做过的小东西。关于想象力，也关于从零开始的勇气。</p>
       <span class="page-sticker" aria-hidden="true">
         ✧
       </span>
     </header>
-    <div class="filter-bar" role="group" aria-label={t('作品分类')}>
+    <div class="filter-bar" role="group" aria-label="作品分类">
       {categories.map((c, i) => (
         <button class="filter-button" type="button" data-filter={c} aria-pressed={i === 0}>
-          {c || t('全部')}
+          {c || '全部'}
         </button>
       ))}
       <span class="result-count" aria-live="polite">
-        {locale === 'en' ? '' : '共 '}
-        <span id="work-count">{works.length}</span>
-        {locale === 'en' ? ' example projects' : ' 件示例作品'}
+        共<span id="work-count">{works.length}</span>
+        件示例作品
       </span>
     </div>
     <div class="works-grid" id="work-grid">
       {works.map((work, index) => (
-        <WorkCard locale={locale} work={work} index={index} />
+        <WorkCard work={work} index={index} />
       ))}
     </div>
   </div>

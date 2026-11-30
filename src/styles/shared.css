@@ -105,6 +105,8 @@
     position: absolute;
     right: 35px;
     top: 65px;
+    inline-size: 1em;
+    text-align: center;
     font-size: 70px;
     color: #a6c8de;
     transform: rotate(15deg);

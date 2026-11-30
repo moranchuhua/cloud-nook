@@ -9,9 +9,12 @@ const tags = await buildPostTagIndex(await getCollection('posts'));
 
 <Layout title="标签列表" description="按标签浏览日常手记。">
   <div class="container page-shell">
-    <header class="page-header">
+    <header class="page-header post-tag-heading">
       <h1>标签列表</h1>
       <p>选择感兴趣的标签，看看这个主题下的文章。</p>
+      <span class="page-sticker" aria-hidden="true">
+        #
+      </span>
     </header>
     {tags.length ? (
       <ul class="post-tag-list" role="list">

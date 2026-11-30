@@ -31,7 +31,18 @@
     color: var(--muted);
     white-space: nowrap;
   }
+  .post-tag-heading {
+    padding-inline-end: 90px;
+  }
   .post-tag-heading h1 {
     overflow-wrap: anywhere;
+  }
+}
+
+@layer responsive {
+  @media (max-width: 760px) {
+    .post-tag-heading {
+      padding-inline-end: 52px;
+    }
   }
 }

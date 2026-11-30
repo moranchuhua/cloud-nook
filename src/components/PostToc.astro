@@ -1,0 +1,19 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+---
+
+{headings.length > 0 && (
+  <aside class="toc" aria-label="文章目录">
+    <h2>这封信的目录</h2>
+    {headings.map(({ slug, depth, text }) => (
+      <a href={`#${encodeURIComponent(slug)}`} class:list={{ 'toc-sub': depth === 3 }}>
+        {text}
+      </a>
+    ))}
+  </aside>
+)}

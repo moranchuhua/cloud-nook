@@ -12,7 +12,7 @@ COPY . .
 ARG SITE_URL
 ENV SITE_URL=${SITE_URL}
 ENV ASTRO_TELEMETRY_DISABLED=1
-RUN npm run build
+RUN --mount=type=secret,id=posts_env,target=/app/.env.production npm run build
 
 FROM nginx:stable-alpine AS runtime
 

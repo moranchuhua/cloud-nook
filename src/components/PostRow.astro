@@ -23,7 +23,9 @@ const { post, folder } = Astro.props;
   </div>
   <div class="post-info">
     <span class="eyebrow">{post.data.tags.join(' · ')}</span>
-    <h3>{post.data.title}</h3>
+    <h3>
+      {post.data.title} {post.data.encrypted && <span class="post-lock">需密码</span>}
+    </h3>
     <p>{post.data.description}</p>
   </div>
   <span class="post-arrow" aria-hidden="true">

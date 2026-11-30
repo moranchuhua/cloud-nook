@@ -5,7 +5,12 @@ import '../../styles/image-preview.css';
 import '../../styles/prose.css';
 import { render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import { getContainerRenderer } from '@astrojs/mdx/container-renderer';
+import { loadRenderers } from 'astro:container';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import Layout from '../../layouts/Layout.astro';
+import PostToc from '../PostToc.astro';
+import { encryptPost } from '../../utils/encrypt-post';
 
 interface Props {
   post: CollectionEntry<'posts'>;
@@ -15,6 +20,19 @@ interface Props {
 const { post, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const payload = post.data.encrypted
+  ? await encryptPost(post.id, post.data.passwordKey, async () => {
+      const renderers = await loadRenderers([getContainerRenderer()]);
+      const container = await AstroContainer.create({ renderers });
+      const options = { request: Astro.request };
+      const body = await container.renderToString(Content, options);
+      const toc = await container.renderToString(PostToc, {
+        ...options,
+        props: { headings: tocHeadings },
+      });
+      return { body, toc };
+    })
+  : undefined;
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
@@ -45,8 +63,22 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.
     </div>
     <div class="article-layout">
       <div>
-        <div class="prose" id="article-body">
-          <Content />
+        {payload && (
+          <form class="article-unlock" data-post-unlock method="post">
+            <label for="article-password">输入密码阅读正文</label>
+            <fieldset disabled>
+              <input id="article-password" type="password" autocomplete="off" required />
+              <button class="button" type="submit">
+                解锁文章
+              </button>
+            </fieldset>
+            <p role="status" aria-live="polite"></p>
+            <noscript>请启用 JavaScript 以解锁文章。</noscript>
+            <script type="application/json" data-post-payload set:html={payload} />
+          </form>
+        )}
+        <div class="prose" id="article-body" hidden={Boolean(payload)}>
+          {!payload && <Content />}
         </div>
         <nav class="article-nav" aria-label="相邻文章">
           {prev && (
@@ -63,16 +95,7 @@ const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.
           )}
         </nav>
       </div>
-      {tocHeadings.length > 0 && (
-        <aside class="toc" aria-label="文章目录">
-          <h2>这封信的目录</h2>
-          {tocHeadings.map(({ slug, depth, text }) => (
-            <a href={`#${encodeURIComponent(slug)}`} class:list={{ 'toc-sub': depth === 3 }}>
-              {text}
-            </a>
-          ))}
-        </aside>
-      )}
+      {!payload && <PostToc headings={tocHeadings} />}
     </div>
   </article>
   <dialog id="image-preview" class="image-preview" aria-label="图片预览">

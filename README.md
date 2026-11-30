@@ -60,6 +60,21 @@ tags: [Astro, 开发]
 
 `title`、`description`、`date` 和 `tags` 为必填字段。没有标签时可写 `tags: []`。正文的二级和三级标题用于生成目录。
 
+### 给文章设置密码
+
+在文章 frontmatter 加入 `encrypted: true`。这些文章默认共用 `POSTS_PASSWORD`。需要为某篇文章指定独立密码时，在同一处再加 `passwordKey`，例如 `passwordKey: POST_PASSWORD_DIARY`。
+
+将实际密码设置在本地 `.env`、`.env.production` 或 CI 的秘密环境变量中。下方变量名按需使用，请将示例值换成足够长的随机密码。
+
+```dotenv
+POSTS_PASSWORD="替换为共享密码"
+POST_PASSWORD_DIARY="替换为这篇文章的独立密码"
+```
+
+运行 `npm run build` 并发布 `dist/`。缺少加密文章需要的密码时，构建会报错。生产站点通过 HTTPS 提供访问，读者在每篇文章内输入密码解锁正文和目录。标题、摘要、标签、日期和链接仍公开。
+
+加密文章支持 Markdown 和可渲染成静态 HTML 的 MDX。正文中引用的独立图片和附件仍可通过其公开 URL 访问。原始文章请保存在本地或私有仓库。已经发布过的明文或旧密文可能仍留在读者的副本中。
+
 ### 添加作品
 
 在 `src/content/works/` 下新建文件，例如 `sky-studio.md` 对应 `/works/sky-studio/`。保留文章示例中的四个通用字段，并在文件顶部的元数据区增加以下字段。
@@ -109,6 +124,12 @@ docker run -d --name cloud-nook --restart unless-stopped -p 8080:80 cloud-nook:l
 打开 `http://localhost:8080/`。镜像使用 Node.js 24 构建静态文件，由 Nginx 提供访问。可用 `docker logs --tail 100 cloud-nook` 查看日志，用 `docker inspect --format '{{.State.Health.Status}}' cloud-nook` 查看健康状态。
 
 构建容器镜像时，可在 `site.config.mjs` 设置域名，或通过构建参数传入。容器启动时的环境变量无法修改已生成的 HTML。
+
+如果站点有加密文章，用 BuildKit 在构建时挂载密码文件。该文件只在构建步骤中可读。
+
+```sh
+docker build --secret id=posts_env,src=.env.production -t cloud-nook .
+```
 
 ```sh
 docker build --build-arg SITE_URL=https://example.com -t cloud-nook:latest .

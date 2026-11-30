@@ -48,6 +48,13 @@
     color: var(--muted);
     font-size: 14px;
   }
+  .post-lock {
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
   .post-arrow {
     font-size: 21px;
     color: var(--accent);

@@ -9,7 +9,13 @@ const common = z.object({
 });
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
-  schema: common,
+  schema: common.extend({
+    encrypted: z.boolean().default(false),
+    passwordKey: z
+      .string()
+      .regex(/^(?!PUBLIC_)[A-Z_][A-Z0-9_]*$/)
+      .optional(),
+  }),
 });
 const works = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/works' }),

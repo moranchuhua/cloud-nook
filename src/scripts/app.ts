@@ -3,6 +3,7 @@ import { initializeFilters, initializeSearch } from './filters';
 import { initializeImagePreview } from './image-preview';
 import { initializeParticles } from './particles';
 import { initializePointerEffects } from './pointer';
+import { initializePostUnlock } from './post-unlock';
 import { initializeReading } from './reading';
 import { initializeTheme } from './theme';
 import { effects } from '../config/site';
@@ -47,8 +48,11 @@ document.addEventListener('astro:page-load', () => {
   initializeDialog(page);
   initializeFilters(page);
   initializeSearch(page);
-  initializeImagePreview(page);
-  initializeReading(page);
+  const initializeArticle = () => {
+    initializeImagePreview(page);
+    initializeReading(page);
+  };
+  if (!initializePostUnlock(page, initializeArticle)) initializeArticle();
   initializeEffects();
   page.on(reduced, 'change', initializeEffects);
   page.on(fine, 'change', initializeEffects);

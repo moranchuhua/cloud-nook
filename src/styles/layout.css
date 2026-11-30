@@ -1,0 +1,321 @@
+@import './layers.css';
+
+@layer base {
+  .skip-link {
+    position: fixed;
+    left: 16px;
+    top: -100px;
+    padding: 10px 20px;
+    background: var(--surface);
+    z-index: 100;
+  }
+  .skip-link:focus {
+    top: 8px;
+  }
+}
+@layer components {
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .language-switch {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+  .language-switch a {
+    padding: 5px 8px;
+    border-radius: 16px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .language-switch a[aria-current='true'] {
+    background: var(--soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .language-switch a:hover {
+    color: var(--accent);
+  }
+  .site-header {
+    height: 88px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    position: relative;
+    z-index: 20;
+  }
+  .nav-wrap {
+    height: 100%;
+    width: min(1320px, calc(100% - 88px));
+    margin: auto;
+    display: flex;
+    align-items: center;
+    gap: 50px;
+  }
+  .brand {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 19px;
+    letter-spacing: 1.5px;
+    line-height: 1.5;
+  }
+  .brand small {
+    display: block;
+    font-family: var(--sans);
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .brand-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    width: 45px;
+    height: 45px;
+  }
+  .brand-icon i {
+    font-style: normal;
+    position: absolute;
+    top: -7px;
+    right: 0;
+    font-size: 18px;
+    color: var(--pink);
+  }
+  .site-header nav {
+    display: flex;
+    gap: 40px;
+    margin-left: auto;
+    height: 100%;
+    align-items: center;
+  }
+  .site-header nav a {
+    font-size: 14px;
+    position: relative;
+    padding: 12px 0;
+    color: var(--muted);
+  }
+  .site-header nav a.active,
+  .site-header nav a:hover {
+    color: var(--accent);
+  }
+  .site-header nav a.active:after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    left: 40%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .theme-toggle {
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    transition: transform 0.3s;
+  }
+  .theme-toggle:hover {
+    transform: rotate(20deg);
+  }
+  .theme-toggle span {
+    display: flex;
+  }
+  .theme-toggle .theme-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .night-icon {
+    display: none !important;
+  }
+  [data-theme='dark'] .day-icon {
+    display: none;
+  }
+  [data-theme='dark'] .night-icon {
+    display: flex !important;
+  }
+  .site-footer {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    padding-block: 35px 40px;
+    font-size: 11px;
+    color: var(--muted);
+    gap: 30px;
+  }
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .site-footer p {
+    margin-top: 9px;
+    font-size: 11px;
+    letter-spacing: 0.3px;
+  }
+  .footer-right {
+    text-align: right;
+    font-size: 11px;
+    display: grid;
+    gap: 5px;
+  }
+  .footer-right small {
+    font-size: 10px;
+  }
+  .sample-note {
+    opacity: 0.75;
+  }
+  .socials {
+    display: flex;
+    gap: 18px;
+    justify-content: flex-end;
+  }
+  .socials a {
+    border-bottom: 1px solid var(--line);
+  }
+  #particles {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 30;
+  }
+}
+@layer responsive {
+  @media (max-width: 1050px) {
+    .nav-wrap {
+      width: calc(100% - 60px);
+      gap: 30px;
+    }
+    .site-header nav {
+      gap: 25px;
+    }
+  }
+  @media (max-width: 760px) {
+    .header-actions {
+      gap: 7px;
+      margin-left: auto;
+    }
+    .language-switch a {
+      padding: 4px 6px;
+    }
+    .brand {
+      min-width: 0;
+      max-width: calc(100% - 130px);
+    }
+    .brand > span:last-child {
+      min-width: 0;
+    }
+    .brand small {
+      letter-spacing: 0.6px;
+    }
+    .site-header {
+      height: 109px;
+    }
+    .nav-wrap {
+      width: calc(100% - 36px);
+      gap: 15px;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: space-between;
+      position: relative;
+    }
+    .brand {
+      font-size: 16px;
+      gap: 8px;
+    }
+    .brand small {
+      font-size: 7px;
+      letter-spacing: 1.1px;
+    }
+    .brand-icon {
+      width: 33px;
+    }
+    .brand-icon i {
+      font-size: 14px;
+      right: -2px;
+      top: -1px;
+    }
+    .theme-toggle {
+      width: 34px;
+      height: 34px;
+      margin-left: auto;
+    }
+    .site-header nav {
+      order: 3;
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      justify-content: center;
+      gap: 40px;
+    }
+    .site-header nav a {
+      font-size: 12px;
+      padding: 2px 0 8px;
+    }
+    .site-header nav a.active:after {
+      bottom: 0;
+      width: 3px;
+      height: 3px;
+    }
+    .site-footer {
+      flex-direction: column;
+      gap: 20px;
+      padding-block: 30px;
+    }
+    .footer-right {
+      text-align: left;
+    }
+    .socials {
+      justify-content: flex-start;
+    }
+  }
+  @media (max-width: 380px) {
+    .brand {
+      max-width: calc(100% - 110px);
+      gap: 6px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+    .brand small {
+      display: none;
+    }
+    .brand-icon {
+      width: 25px;
+    }
+    .brand-icon svg {
+      width: 25px;
+    }
+    .language-switch {
+      font-size: 10px;
+    }
+    .language-switch a {
+      padding-inline: 3px;
+    }
+  }
+}

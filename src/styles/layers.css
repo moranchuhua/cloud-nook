@@ -1,0 +1,2 @@
+/* Declare layer precedence before any component or page stylesheet is loaded. */
+@layer base, components, responsive;

@@ -1,0 +1,199 @@
+---
+import '../styles/layout.css';
+import '../styles/shared.css';
+import { ClientRouter } from 'astro:transitions';
+import { localizedProfile } from '../i18n/profile';
+import { createTranslator } from '../i18n/messages';
+import { getLocale, localePath, translatedPath, locales } from '../i18n/routing';
+import Icon from '../components/Icon.astro';
+import '../styles/global.css';
+interface Props {
+  title?: string;
+  description?: string;
+}
+const locale = getLocale(Astro.url);
+const profile = localizedProfile(locale);
+const t = createTranslator(locale);
+const url = (path: string) => localePath(locale, path);
+const switchLinks = await Promise.all(
+  locales.map(async (language) => ({ language, href: await translatedPath(Astro.url, language) })),
+);
+const { title, description = profile.description } = Astro.props;
+const pageTitle = title
+  ? `${title} · ${profile.siteName}`
+  : locale === 'en'
+    ? `${profile.siteName} · ${profile.nickname}’s little universe`
+    : `${profile.siteName} · ${profile.nickname}的小小宇宙`;
+const links = [
+  ['/', '首页'],
+  ['/about/', '关于'],
+  ['/works/', '作品'],
+  ['/posts/', '文章'],
+] as const;
+const activePath = Astro.url.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+const canonicalPath = Astro.url.pathname === '/404/' ? '/404.html' : Astro.url.pathname;
+// 域名在构建时注入；未配置时省略绝对 SEO 地址，避免发布 localhost 链接。
+const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
+---
+
+<!doctype html>
+<html lang={locale === 'en' ? 'en' : 'zh-CN'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7faff" />
+    <title>{pageTitle}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {Astro.site &&
+      switchLinks
+        .filter((link) => link.href === localePath(link.language, activePath))
+        .map((link) => (
+          <link
+            rel="alternate"
+            hreflang={link.language === 'en' ? 'en' : 'zh-CN'}
+            href={new URL(link.href, Astro.site)}
+          />
+        ))}
+    {Astro.site &&
+      switchLinks.some(
+        (link) => link.language === 'zh-cn' && link.href === localePath('zh-cn', activePath),
+      ) && (
+        <link
+          rel="alternate"
+          hreflang="x-default"
+          href={new URL(localePath('zh-cn', activePath), Astro.site)}
+        />
+      )}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'zh_CN'} />
+    {canonical && <meta property="og:url" content={canonical.href} />}
+    {Astro.site && (
+      <meta property="og:image" content={new URL('/images/sky-studio.svg', Astro.site).href} />
+    )}
+    <script is:inline>
+      // 首次绘制前恢复主题，避免深色模式短暂闪白；交互状态由 theme.ts 同步。
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem('cloud-theme');
+        } catch {}
+        document.documentElement.dataset.theme =
+          theme === 'dark' || theme === 'light'
+            ? theme
+            : matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      {t('跳到主要内容')}
+    </a>
+    <header class="site-header">
+      <div class="nav-wrap">
+        <a
+          href={url('/')}
+          class="brand"
+          aria-label={locale === 'en' ? `${profile.siteName} home` : `${profile.siteName}首页`}
+        >
+          <span class="brand-icon">
+            <Icon name="cloud" size={29} />
+            <i>✦</i>
+          </span>
+          <span>
+            {profile.siteName}
+            <small>CLOUD NOOK · CODE, ART & EVERYDAY LIFE</small>
+          </span>
+        </a>
+        <nav aria-label={t('主导航')}>
+          {links.map(([href, label]) => (
+            <a
+              href={url(href)}
+              class:list={{
+                active: href === '/' ? activePath === '/' : activePath.startsWith(href),
+              }}
+              aria-current={
+                (href === '/' ? activePath === '/' : activePath.startsWith(href))
+                  ? 'page'
+                  : undefined
+              }
+            >
+              {t(label)}
+            </a>
+          ))}
+        </nav>
+        <div class="header-actions">
+          <div
+            class="language-switch"
+            role="group"
+            aria-label={locale === 'en' ? 'Choose language' : '选择语言'}
+          >
+            {switchLinks.map(({ language, href }) => (
+              <a
+                href={href}
+                lang={language === 'en' ? 'en' : 'zh-CN'}
+                hreflang={language === 'en' ? 'en' : 'zh-CN'}
+                aria-current={language === locale ? 'true' : undefined}
+                aria-label={language === 'en' ? 'Switch to English' : '切换到中文'}
+              >
+                {language === 'en' ? 'EN' : '中文'}
+              </a>
+            ))}
+          </div>
+          <button
+            class="theme-toggle"
+            aria-label={t('切换昼夜主题')}
+            title={t('切换昼夜主题')}
+            type="button"
+          >
+            <span class="day-icon">
+              <Icon name="sun" />
+            </span>
+            <span class="night-icon">
+              <Icon name="moon" />
+            </span>
+            <span class="theme-text">{t('切换主题')}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer container">
+      <div>
+        <a href={url('/')} class="footer-brand">
+          <Icon name="cloud" /> {profile.siteName}
+        </a>
+        <p>{t('愿每一份微小的热爱，都有自己的栖息地。')}</p>
+      </div>
+      <div class="footer-right">
+        {profile.socials.length ? (
+          <div class="socials">
+            {profile.socials.map((s) => (
+              <a href={s.url} target="_blank" rel="noopener noreferrer">
+                {s.label}
+              </a>
+            ))}
+          </div>
+        ) : (
+          <span>{t('社交小窗 · 等待主人填入链接')}</span>
+        )}
+        <small>
+          © {new Date().getFullYear()} {profile.nickname} · {t('用代码写诗，用热爱发光')}
+        </small>
+        <small class="sample-note">{t('本站个人资料与内容均为可替换的创作示例')}</small>
+      </div>
+    </footer>
+    <canvas id="particles" aria-hidden="true"></canvas>
+    <script>
+      import '../scripts/app';
+    </script>
+  </body>
+</html>

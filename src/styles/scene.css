@@ -1,0 +1,188 @@
+@import './layers.css';
+
+@layer components {
+  html[lang='en'] .scene-caption {
+    writing-mode: horizontal-tb;
+    letter-spacing: 2px;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .scene-sky {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #b8dcf5 0%, #e0edf8 53%, #f6eff7 100%);
+    transition: background 0.8s ease;
+  }
+
+  .scene-art {
+    position: absolute;
+    width: 110%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    right: -5%;
+    bottom: 0;
+    will-change: transform;
+    transition: filter 0.8s ease;
+  }
+  .scene-cloud {
+    position: absolute;
+    width: 420px;
+    height: 130px;
+    background: #ffffff80;
+    border-radius: 50%;
+    filter: blur(20px);
+    animation: cloud-drift 28s ease-in-out infinite alternate;
+  }
+  .cloud-one {
+    top: 120px;
+    right: 16%;
+  }
+  .cloud-two {
+    top: 300px;
+    right: -10%;
+    width: 600px;
+    animation-duration: 40s;
+  }
+  .scene-caption {
+    position: absolute;
+    top: 52px;
+    right: 5%;
+    z-index: 2;
+    writing-mode: vertical-rl;
+    font-family: var(--serif);
+    letter-spacing: 8px;
+    color: #496c8b;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .scene-caption small {
+    font-family: var(--sans);
+    font-size: 8px;
+    letter-spacing: 3px;
+    display: block;
+    margin-right: 8px;
+  }
+  .scene-friend {
+    position: absolute;
+    bottom: 123px;
+    right: 18%;
+    z-index: 5;
+    border: 1px solid #ffffffad;
+    background: #f7faffdd;
+    border-radius: 24px;
+    padding: 7px 13px;
+    color: #456583;
+    font-size: 11px;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    box-shadow: 0 3px 20px #41566b14;
+  }
+  .scene-friend:hover {
+    background: #fff;
+  }
+  .cat-dialog {
+    position: absolute;
+    bottom: 174px;
+    right: 12%;
+    z-index: 6;
+    background: var(--surface);
+    padding: 16px 20px;
+    border-radius: 15px 15px 2px 15px;
+    box-shadow: var(--shadow);
+    font-size: 13px;
+    max-width: 270px;
+  }
+  [data-theme='dark'] .scene-sky {
+    background: linear-gradient(#182647, #59466f 70%, #ae8298);
+  }
+  [data-theme='dark'] .scene-cloud {
+    background: #a9a2e522;
+  }
+  [data-theme='dark'] .scene-caption {
+    color: #dfd5e8;
+  }
+  @keyframes cloud-drift {
+    to {
+      transform: translate3d(-90px, 12px, 0);
+    }
+  }
+  body[data-effects='false'] .scene-cloud {
+    animation: none;
+  }
+  .scene-landscape {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+}
+@layer responsive {
+  @media (min-width: 1550px) {
+    .scene-art {
+      object-fit: fill;
+    }
+  }
+  @media (max-width: 1050px) {
+    .scene-art {
+      right: -15%;
+      width: 125%;
+    }
+  }
+  @media (max-width: 760px) {
+    .scene-art {
+      width: 910px;
+      height: 537px;
+      right: -163px;
+      bottom: 28px;
+      object-fit: contain;
+      opacity: 1;
+    }
+    .scene-sky {
+      background: linear-gradient(#d2e7f8, #ebf3fc 50%, #dfedf8);
+    }
+
+    .scene-cloud {
+      width: 220px;
+      top: auto;
+      bottom: 270px;
+      filter: none;
+      opacity: 0.35;
+    }
+    .scene-caption {
+      top: auto;
+      bottom: 280px;
+      right: 20px;
+      font-size: 12px;
+      letter-spacing: 5px;
+    }
+    .scene-caption small {
+      font-size: 7px;
+      letter-spacing: 2px;
+    }
+    .scene-friend {
+      bottom: 84px;
+      right: 33%;
+      font-size: 10px;
+      padding: 6px 10px;
+    }
+    .cat-dialog {
+      bottom: 130px;
+      right: 15%;
+      font-size: 12px;
+      max-width: 240px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene-art {
+      will-change: auto;
+    }
+  }
+}
+.scene.is-sleeping .scene-cloud {
+  animation-play-state: paused;
+}

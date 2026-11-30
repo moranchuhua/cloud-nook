@@ -1,0 +1,32 @@
+---
+import '../styles/post-row.css';
+import { type Locale } from '../i18n/messages';
+import { contentPath } from '../i18n/routing';
+import { formatPostDay, formatPostMonth } from '../utils/content';
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  locale: Locale;
+  post: CollectionEntry<'posts'>;
+}
+const { locale, post } = Astro.props;
+---
+
+<a
+  class="post-row"
+  href={contentPath(locale, 'posts', post)}
+  data-reveal
+  data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}
+>
+  <div class="post-date">
+    <strong>{formatPostDay(post.data.date)}</strong>
+    <span>{formatPostMonth(post.data.date)}</span>
+  </div>
+  <div class="post-info">
+    <span class="eyebrow">{post.data.tags.join(' · ')}</span>
+    <h3>{post.data.title}</h3>
+    <p>{post.data.description}</p>
+  </div>
+  <span class="post-arrow" aria-hidden="true">
+    ↗
+  </span>
+</a>

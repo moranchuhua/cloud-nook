@@ -1,0 +1,81 @@
+---
+import '../../styles/article.css';
+import '../../styles/prose.css';
+import { getLocale, localePath, contentPath } from '../../i18n/routing';
+import { createTranslator } from '../../i18n/messages';
+import { formatPostDate } from '../../utils/content';
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  prev?: CollectionEntry<'posts'>;
+  next?: CollectionEntry<'posts'>;
+}
+const locale = getLocale(Astro.url);
+const t = createTranslator(locale);
+const url = (path: string) => localePath(locale, path);
+const { post, prev, next } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<Layout title={post.data.title} description={post.data.description}>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <article class="container page-shell">
+    <div class="article-top">
+      <div class="breadcrumbs">
+        <a href={url('/')}>{t('小筑')}</a>
+        <span>/</span>
+        <a href={url('/posts/')}>{t('日常手记')}</a>
+        <span>/</span>
+        <span>{t('正在阅读')}</span>
+      </div>
+      <header class="article-head">
+        <span class="eyebrow">A LETTER FROM MY LITTLE WORLD</span>
+        <h1>{post.data.title}</h1>
+        <p>{post.data.description}</p>
+        <div class="article-meta">
+          <time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
+          <span>{t('示例文章')}</span>
+          <div class="tags">
+            {post.data.tags.map((t) => (
+              <span>{t}</span>
+            ))}
+          </div>
+        </div>
+      </header>
+    </div>
+    <div class="article-layout">
+      <div>
+        <div class="prose" id="article-body">
+          <Content />
+        </div>
+        <nav class="article-nav" aria-label={t('相邻文章')}>
+          {prev && (
+            <a href={contentPath(locale, 'posts', prev)}>
+              <span>{t('上一篇')}</span>
+              {prev.data.title}
+            </a>
+          )}
+          {next && (
+            <a class="next" href={contentPath(locale, 'posts', next)}>
+              <span>{t('下一篇')}</span>
+              {next.data.title}
+            </a>
+          )}
+        </nav>
+      </div>
+      <aside class="toc" aria-label={t('文章目录')}>
+        <h2>{t('这封信的目录')}</h2>
+        {headings
+          .filter((h) => h.depth < 4)
+          .map((h) => (
+            <a href={`#${h.slug}`} class:list={{ 'toc-sub': h.depth === 3 }}>
+              {h.text}
+            </a>
+          ))}
+      </aside>
+    </div>
+  </article>
+</Layout>

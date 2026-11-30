@@ -1,0 +1,103 @@
+---
+import '../../styles/about.css';
+import { getLocale } from '../../i18n/routing';
+import { createTranslator } from '../../i18n/messages';
+import Layout from '../../layouts/Layout.astro';
+import { localizedProfile } from '../../i18n/profile';
+const locale = getLocale(Astro.url);
+const t = createTranslator(locale);
+const profile = localizedProfile(locale);
+---
+
+<Layout
+  title={locale === 'en' ? `About ${profile.nickname}` : `关于${profile.nickname}`}
+  description={t('认识一下这座云间小筑的主人：兴趣、创作工具与慢慢生长的故事。')}
+>
+  <div class="container page-shell">
+    <header class="page-header">
+      <span class="eyebrow">A PERSON BEHIND THE LITTLE UNIVERSE</span>
+      <h1>
+        {locale === 'en' ? `Hi, I’m ${profile.nickname}.` : `你好，我是${profile.nickname}。`}
+      </h1>
+      <p>{t('不必成为很厉害的人，先做一个会为小事开心的人。')}</p>
+      <span class="page-sticker" aria-hidden="true">
+        ✳
+      </span>
+    </header>
+    <div class="profile-grid">
+      <aside class="profile-pass" data-reveal>
+        <span class="eyebrow">CLOUD NOOK · RESIDENT CARD</span>
+        <img
+          src={profile.avatar}
+          width="300"
+          height="300"
+          alt={
+            locale === 'en'
+              ? `Original example avatar of ${profile.nickname}`
+              : `${profile.nickname}的原创示例头像`
+          }
+        />
+        <h2>{profile.nickname}</h2>
+        <span class="eyebrow">
+          {profile.romanName} / {t('一名好奇心收藏家')}
+        </span>
+        <p>
+          {t('身份：小筑临时居民')}
+          <br />
+          {t('所在地：一朵还没命名的云')}
+          <br />
+          {t('状态：正在慢慢生长')}
+        </p>
+      </aside>
+      <div class="profile-text" data-reveal>
+        <span class="sample-badge">{t('以下为个人资料示例，可自由替换')}</span>
+        <h2>{t('在平凡里，找一点不平凡。')}</h2>
+        <p>{profile.bio}</p>
+        <p>
+          {t(
+            '比起一个完美的成品，我更喜欢从零开始的瞬间：草稿纸上的第一根线、编辑器里的第一行代码，以及「如果这样做会怎样」的好奇心。这个小站，就是留给这些瞬间的地方。',
+          )}
+        </p>
+        <h3>{t('最近让我开心的事')}</h3>
+        <div class="interest-tags">
+          {profile.interests.map((i) => (
+            <span>{i}</span>
+          ))}
+        </div>
+        <h3>{t('我的创作工具箱')}</h3>
+        <div class="skills-list">
+          <div>
+            <h3>{t('⌘ 前端与交互')}</h3>
+            <p>{t('Astro、TypeScript、CSS、Canvas。练习让页面既好看，也好用。')}</p>
+          </div>
+          <div>
+            <h3>{t('✎ 视觉与叙事')}</h3>
+            <p>{t('矢量插画、界面排版、动画节奏。尝试为每个小作品讲好一个故事。')}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section class="story-section" data-reveal>
+      <span class="eyebrow">SMALL STEPS, STILL MOVING</span>
+      <h2>{t('慢慢来，也是一种抵达')}</h2>
+      <p class="sample-badge">{t('示例创作路径，不代表真实履历')}</p>
+      <ol class="timeline">
+        <li>
+          <time>{t('第一站 · 萌芽')}</time>
+          <h3>{t('从收藏天空开始')}</h3>
+          <p>{t('试着把喜欢的颜色记下来，把零散的灵感写进笔记。不急着做什么，先认真感受。')}</p>
+        </li>
+        <li>
+          <time>{t('第二站 · 尝试')}</time>
+          <h3>{t('让灵感有一个形状')}</h3>
+          <p>{t('用小练习连接视觉与代码：一张明信片、一个互动场景、一篇写给自己的手记。')}</p>
+        </li>
+        <li>
+          <time>{t('现在 · 出发')}</time>
+          <h3>{t('为热爱建一座小筑')}</h3>
+          <p>{t('把练习整理成这个小站，给未完成的想法留一个位置，也给偶然路过的你留一扇窗。')}</p>
+        </li>
+      </ol>
+    </section>
+  </div>
+</Layout>

@@ -1,0 +1,76 @@
+---
+import '../../styles/article.css';
+import '../../styles/prose.css';
+import { getLocale, localePath } from '../../i18n/routing';
+import { createTranslator } from '../../i18n/messages';
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+interface Props {
+  work: CollectionEntry<'works'>;
+}
+const locale = getLocale(Astro.url);
+const t = createTranslator(locale);
+const url = (path: string) => localePath(locale, path);
+const { work } = Astro.props;
+const { Content, headings } = await render(work);
+---
+
+<Layout title={work.data.title} description={work.data.description}>
+  <article class="container page-shell">
+    <div class="article-top">
+      <div class="breadcrumbs">
+        <a href={url('/')}>{t('小筑')}</a>
+        <span>/</span>
+        <a href={url('/works/')}>{t('作品陈列室')}</a>
+        <span>/</span>
+        <span>{work.data.category}</span>
+      </div>
+      <header class="article-head">
+        <span class="eyebrow">
+          {work.data.label} / {work.data.category}
+        </span>
+        <h1>{work.data.title}</h1>
+        <p>{work.data.description}</p>
+        <div class="article-meta">
+          <time datetime={work.data.date.toISOString()}>{work.data.date.getUTCFullYear()}</time>
+          <span>{t('概念示例 · 非商业项目')}</span>
+          <div class="tags">
+            {work.data.tags.map((t) => (
+              <span>{t}</span>
+            ))}
+          </div>
+        </div>
+      </header>
+      <img
+        class="article-cover"
+        src={work.data.cover}
+        width="800"
+        height="560"
+        alt={work.data.title + t('原创概念封面')}
+      />
+    </div>
+    <div class="article-layout">
+      <div>
+        <div class="prose">
+          <Content />
+        </div>
+        <div class="article-nav">
+          <a href={url('/works/')}>
+            <span>{t('回到陈列室')}</span>
+            {t('继续发现其他作品')}
+          </a>
+        </div>
+      </div>
+      <aside class="toc" aria-label={t('作品目录')}>
+        <h2>{t('创作档案')}</h2>
+        {headings
+          .filter((h) => h.depth < 4)
+          .map((h) => (
+            <a href={`#${h.slug}`}>{h.text}</a>
+          ))}
+      </aside>
+    </div>
+  </article>
+</Layout>

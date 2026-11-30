@@ -1,0 +1,110 @@
+@import './layers.css';
+
+@layer components {
+  .prose {
+    font-size: 16px;
+    line-height: 2.1;
+    min-width: 0;
+  }
+  .prose h2 {
+    font-size: 26px;
+    margin: 40px 0 18px;
+    scroll-margin-top: 30px;
+  }
+  .prose h2:first-child {
+    margin-top: 0;
+  }
+  .prose h3 {
+    font-size: 20px;
+    margin: 28px 0 14px;
+  }
+  .prose p {
+    margin: 0 0 21px;
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 24px;
+    margin: 0 0 22px;
+  }
+  .prose li {
+    margin: 5px 0;
+  }
+  .prose a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .prose blockquote {
+    border-left: 3px solid var(--pink);
+    margin: 27px 0;
+    padding: 16px 23px;
+    background: var(--soft);
+    border-radius: 0 8px 8px 0;
+    color: var(--muted);
+  }
+  .prose blockquote p:last-child {
+    margin: 0;
+  }
+  .prose pre {
+    padding: 23px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.8;
+    max-width: 100%;
+    background: #202c40 !important;
+  }
+  .prose pre code {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+  .prose :not(pre) > code {
+    background: var(--soft);
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+  .prose img {
+    border-radius: 9px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.5;
+    object-fit: cover;
+    margin: 25px 0;
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 32px 0;
+  }
+  .prose table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+  }
+  .prose td,
+  .prose th {
+    padding: 10px;
+    border: 1px solid var(--line);
+  }
+}
+@layer responsive {
+  @media (max-width: 760px) {
+    .prose {
+      font-size: 15px;
+      line-height: 2;
+    }
+    .prose h2 {
+      font-size: 23px;
+    }
+    .prose h3 {
+      font-size: 19px;
+    }
+    .prose pre {
+      padding: 17px;
+      font-size: 12px;
+    }
+  }
+}

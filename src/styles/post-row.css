@@ -1,0 +1,113 @@
+@import './layers.css';
+
+@layer components {
+  .post-row {
+    display: flex;
+    gap: 25px;
+    padding: 27px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+    transition: background 0.25s;
+  }
+  .post-row:hover {
+    background: var(--soft);
+  }
+  .post-date {
+    width: 68px;
+    flex-shrink: 0;
+    text-align: center;
+  }
+  .post-date strong {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    line-height: 1.2;
+    display: block;
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .post-date span {
+    font-size: 9px;
+    color: var(--muted);
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+  .post-info {
+    flex: 1;
+  }
+  .post-info .eyebrow {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .post-info h3 {
+    font-family: var(--serif);
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    margin: 4px 0 7px;
+  }
+  .post-info p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .post-arrow {
+    font-size: 21px;
+    color: var(--accent);
+    margin-right: 8px;
+    transition: transform 0.3s;
+  }
+  .post-row:hover .post-arrow {
+    transform: translate(3px, -3px);
+  }
+  .list-page .post-row {
+    padding: 28px 15px;
+  }
+  .list-page .post-date {
+    width: 90px;
+  }
+  .list-page .post-info h3 {
+    font-size: 22px;
+  }
+  .list-page .post-info p {
+    font-size: 14px;
+  }
+}
+@layer responsive {
+  @media (max-width: 760px) {
+    .post-row {
+      gap: 13px;
+      padding: 23px 0;
+    }
+    .post-date {
+      width: 51px;
+    }
+    .post-date strong {
+      font-size: 27px;
+    }
+    .post-date span {
+      font-size: 8px;
+      letter-spacing: 0;
+    }
+    .post-info h3 {
+      font-size: 16px;
+    }
+    .post-info p {
+      line-height: 1.9;
+      font-size: 13px;
+    }
+    .post-arrow {
+      font-size: 18px;
+      margin-right: 0;
+    }
+    .list-page .post-row {
+      padding: 23px 0;
+    }
+    .list-page .post-date {
+      width: 54px;
+    }
+    .list-page .post-info h3 {
+      font-size: 17px;
+    }
+    .list-page .post-info p {
+      font-size: 12px;
+    }
+  }
+}

@@ -6,7 +6,9 @@ import path from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const fixtureDir = mkdtempSync(path.join(root, 'src', 'content', 'posts', 'encryption-test-'));
 const fixture = path.join(fixtureDir, 'shared.mdx');
+const otherSharedFixture = path.join(fixtureDir, 'shared-other.mdx');
 const inlineFixture = path.join(fixtureDir, 'inline.mdx');
+const otherInlineFixture = path.join(fixtureDir, 'inline-other.mdx');
 const inlinePassword = '00048162872105046925';
 const fixtureContent = `---
 title: Password-protected article fixture
@@ -19,12 +21,22 @@ encrypted: true
 ## PrivateHeadingSiteTest
 
 <small>PrivateBodySiteTest</small>
+
+![Fixture preview](/images/sunset-station.svg)
+
+${'A paragraph used to verify the reading position and scroll progress.\n\n'.repeat(28)}
+## PrivateAnchorSiteTest
+
+${'More text below the anchor to allow a deep link to reach its heading.\n\n'.repeat(28)}
 `;
 writeFileSync(fixture, fixtureContent);
-writeFileSync(
-  inlineFixture,
-  fixtureContent.replace('encrypted: true\n', `encrypted: true\npassword: '${inlinePassword}'\n`),
+writeFileSync(otherSharedFixture, fixtureContent);
+const inlineContent = fixtureContent.replace(
+  'encrypted: true\n',
+  `encrypted: true\npassword: '${inlinePassword}'\n`,
 );
+writeFileSync(inlineFixture, inlineContent);
+writeFileSync(otherInlineFixture, inlineContent);
 
 // 使用独立输出目录，验证两种 SEO 模式，保留正常 dist 供开发者预览。
 try {
@@ -65,6 +77,8 @@ try {
   }
 } finally {
   unlinkSync(fixture);
+  unlinkSync(otherSharedFixture);
   unlinkSync(inlineFixture);
+  unlinkSync(otherInlineFixture);
   rmdirSync(fixtureDir);
 }

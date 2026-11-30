@@ -122,16 +122,24 @@ test('受保护的正文、目录和密码不出现在发布文件中，正确�
     }
   }
 
-  for (const [slug, expectedPassword] of [
-    ['shared', password],
-    ['inline', inlinePassword],
+  const sharedSalts = new Set();
+  const inlineSalts = new Set();
+  const ivs = new Set();
+  for (const [slug, expectedPassword, expectedScope] of [
+    ['shared', password, 'shared'],
+    ['shared-other', password, 'shared'],
+    ['inline', inlinePassword, 'post'],
+    ['inline-other', inlinePassword, 'post'],
   ]) {
     const page = pages.find(({ route }) => route === `/posts/${fixture}/${slug}/`);
     assert.ok(page);
     assert.match(page.html, /data-post-unlock/);
     const payload = page.html.match(/<script[^>]*data-post-payload[^>]*>([^<]+)<\/script>/);
     assert.ok(payload);
-    const { salt, iv, ciphertext } = JSON.parse(payload[1]);
+    const { scope, salt, iv, ciphertext } = JSON.parse(payload[1]);
+    assert.equal(scope, expectedScope);
+    (scope === 'shared' ? sharedSalts : inlineSalts).add(salt);
+    ivs.add(iv);
     const key = pbkdf2Sync(expectedPassword, Buffer.from(salt, 'base64'), 600_000, 32, 'sha256');
     const data = Buffer.from(ciphertext, 'base64');
     const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64'));
@@ -142,4 +150,7 @@ test('受保护的正文、目录和密码不出现在发布文件中，正确�
     assert.match(decrypted.body, /<small>PrivateBodySiteTest<\/small>/);
     assert.match(decrypted.toc, /<a href="#privateheadingsitetest">PrivateHeadingSiteTest<\/a>/);
   }
+  assert.equal(sharedSalts.size, 1);
+  assert.equal(new Set([...sharedSalts, ...inlineSalts]).size, 3);
+  assert.equal(ivs.size, 4);
 });

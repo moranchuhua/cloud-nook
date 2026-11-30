@@ -84,6 +84,9 @@
     width: 100%;
     font-size: 14px;
   }
+  .prose table + table {
+    margin-block-start: 20px;
+  }
   .prose td,
   .prose th {
     padding: 10px;

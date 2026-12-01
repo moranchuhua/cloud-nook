@@ -5,24 +5,16 @@ import Layout from '../../layouts/Layout.astro';
 import '../../styles/archive.css';
 import '../../styles/post-groups.css';
 import '../../styles/post-row.css';
-import { contentPath, newestFirst } from '../../utils/content';
+import { contentPath, getPostDateParts, newestFirst } from '../../utils/content';
 
 const description = '按发布日期浏览文章。';
-const dateFormat = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Asia/Shanghai',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
 const posts = (await getCollection('posts')).sort(
   (a, b) => newestFirst(a, b) || a.id.localeCompare(b.id, 'zh-CN'),
 );
 const years = new Map<string, { post: CollectionEntry<'posts'>; monthDay: string }[]>();
 
 for (const post of posts) {
-  const { year, month, day } = Object.fromEntries(
-    dateFormat.formatToParts(post.data.date).map(({ type, value }) => [type, value]),
-  );
+  const { year, month, day } = getPostDateParts(post.data.date);
   const entries = years.get(year) ?? [];
   entries.push({ post, monthDay: `${month} / ${day}` });
   years.set(year, entries);

@@ -1,14 +1,14 @@
 ---
 import { sitePath } from '../utils/site-path';
-import { contentPath } from '../utils/content';
+import { contentPath, getPostDateParts } from '../utils/content';
 import '../styles/post-row.css';
-import { formatPostDay, formatPostMonth } from '../utils/content';
 import type { CollectionEntry } from 'astro:content';
 interface Props {
   post: CollectionEntry<'posts'>;
   folder?: string;
 }
 const { post, folder } = Astro.props;
+const { year, month, day } = getPostDateParts(post.data.date);
 ---
 
 <a
@@ -20,8 +20,10 @@ const { post, folder } = Astro.props;
   data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}
 >
   <div class="post-date">
-    <strong>{formatPostDay(post.data.date)}</strong>
-    <span>{formatPostMonth(post.data.date)}</span>
+    <strong>{day}</strong>
+    <span>
+      {year} / {month}
+    </span>
   </div>
   <div class="post-info">
     <h3>

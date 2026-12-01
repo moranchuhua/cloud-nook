@@ -86,7 +86,7 @@ test('The build contains the Chinese pages and no English routes', () => {
   }
 });
 
-test('归档按北京时间分年，按发布时间倒序列出文章', (context) => {
+test('文章列表、详情和归档使用北京时间，归档按发布时间倒序', (context) => {
   const archive = pages.find(({ route }) => route === '/archive/');
   assert.ok(archive);
   const navigation = archive.html.match(/<nav aria-label="主导航">([\s\S]*?)<\/nav>/)?.[1];
@@ -128,6 +128,27 @@ test('归档按北京时间分年，按发布时间倒序列出文章', (context
     ],
   );
   assert.equal(archiveFixtures[2].datetime, '1999-12-31T16:30:00.000Z');
+
+  const list = pages.find(({ route }) => route === '/posts/');
+  assert.ok(list);
+  const rows = new Map(
+    [
+      ...list.html.matchAll(
+        /<a class="post-row" href="([^"]+)"[^>]*>\s*<div class="post-date">\s*<strong>([^<]+)<\/strong>\s*<span>([^<]+)<\/span>/g,
+      ),
+    ].map(([, href, day, yearMonth]) => [href, `${yearMonth} / ${day}`]),
+  );
+  for (const [slug, date, datetime] of [
+    ['earlier', '1999 / 12 / 31', '1999-12-31T15:30:00.000Z'],
+    ['inline', '2000 / 01 / 01', '1999-12-31T16:30:00.000Z'],
+    ['shared', '2000 / 01 / 01', '2000-01-01T00:00:00.000Z'],
+  ]) {
+    const route = `/posts/${fixture}/${slug}/`;
+    assert.equal(rows.get(route), date, route);
+    const post = pages.find((page) => page.route === route);
+    assert.ok(post, route);
+    assert.ok(post.html.includes(`<time datetime="${datetime}">${date}</time>`), route);
+  }
 });
 
 test('标签总览去重，标签页按完整标签匹配并按日期倒序列出文章', (context) => {

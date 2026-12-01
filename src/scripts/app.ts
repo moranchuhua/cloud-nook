@@ -1,3 +1,4 @@
+import { initializeCursorTrail } from './cursor-trail';
 import { initializeDialog } from './dialog';
 import { initializeFilters, initializeSearch } from './filters';
 import { initializeImagePreview } from './image-preview';
@@ -33,6 +34,7 @@ function initializeEffects() {
     page.cleanups.push(() => body.removeAttribute('data-effects-paused'));
   }
   initializePointerEffects(page);
+  initializeCursorTrail(page);
   initializeParticles(page);
 
   // 基础交互不依赖 GSAP。没有动画目标或用户减少动画时，不下载动画模块。

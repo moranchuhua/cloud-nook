@@ -1,0 +1,22 @@
+@import './layers.css';
+
+@layer components {
+  .cursor-trail {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  .cursor-trail-star {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+    opacity: 0;
+  }
+}

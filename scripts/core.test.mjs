@@ -172,48 +172,21 @@ test('搜索保留匹配与空状态，结果相同的关键词不会通知布�
   assert.equal(page.changes(), 3);
 });
 
-test('文章目录筛选与关键词搜索同时生效', (t) => {
-  const input = Object.assign(new EventTarget(), { value: '构建' });
-  const folder = Object.assign(new EventTarget(), { value: '' });
-  const rows = [
-    { hidden: false, dataset: { search: '构建应用', folder: '/' } },
-    { hidden: false, dataset: { search: '构建镜像', folder: '/持续集成' } },
-    { hidden: false, dataset: { search: '部署应用', folder: '/持续集成' } },
-  ];
-  const count = { textContent: '' };
-  const page = mockListDocument(
-    t,
-    { '#post-search': [input], '#post-folder': [folder], '[data-search]': rows },
-    { 'search-count': count },
-  );
-
-  initializeSearch(page);
-  assert.equal(count.textContent, '找到 2 篇文章');
-  folder.value = '/持续集成';
-  folder.dispatchEvent(new Event('change'));
-  assert.deepEqual(
-    rows.map((row) => row.hidden),
-    [true, false, true],
-  );
-  assert.equal(count.textContent, '找到 1 篇文章');
-});
-
-test('首次输入时才加载正文索引，并用最新关键词和目录筛选', async (t) => {
+test('首次输入时才加载正文索引，并使用最新关键词搜索', async (t) => {
   const input = Object.assign(new EventTarget(), {
     value: '',
     dataset: { searchIndex: '/blog/post-search.json' },
   });
-  const folder = Object.assign(new EventTarget(), { value: '' });
   const rows = [
-    { hidden: false, dataset: { search: '文章甲', searchId: 'a', folder: '/' } },
-    { hidden: false, dataset: { search: '文章乙', searchId: 'b', folder: '/笔记' } },
-    { hidden: false, dataset: { search: '加密文章', folder: '/笔记' } },
+    { hidden: false, dataset: { search: '文章甲', searchId: 'a' } },
+    { hidden: false, dataset: { search: '文章乙', searchId: 'b' } },
+    { hidden: false, dataset: { search: '加密文章' } },
   ];
   const count = { textContent: '' };
   const empty = { hidden: true };
   const page = mockListDocument(
     t,
-    { '#post-search': [input], '#post-folder': [folder], '[data-search]': rows },
+    { '#post-search': [input], '[data-search]': rows },
     { 'search-count': count, 'search-empty': empty },
   );
   const { promise, resolve } = Promise.withResolvers();
@@ -227,14 +200,12 @@ test('首次输入时才加载正文索引，并用最新关键词和目录筛�
   assert.equal(request.mock.callCount(), 0);
   search('旧关键词');
   search(' Astro   正文 ');
-  folder.value = '/笔记';
-  folder.dispatchEvent(new Event('change'));
   assert.equal(request.mock.callCount(), 1);
   assert.equal(request.mock.calls[0].arguments[0], '/blog/post-search.json');
   assert.equal(request.mock.calls[0].arguments[1].signal, page.signal);
   assert.equal(empty.hidden, true);
 
-  resolve(Response.json({ a: 'Astro 正文', b: 'ASTRO\n正文' }));
+  resolve(Response.json({ a: '旧关键词', b: 'ASTRO\n正文' }));
   await new Promise(setImmediate);
   assert.deepEqual(
     rows.map(({ hidden }) => hidden),

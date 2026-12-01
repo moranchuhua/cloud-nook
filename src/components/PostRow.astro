@@ -5,9 +5,9 @@ import '../styles/post-row.css';
 import type { CollectionEntry } from 'astro:content';
 interface Props {
   post: CollectionEntry<'posts'>;
-  folder?: string;
+  searchBody?: boolean;
 }
-const { post, folder } = Astro.props;
+const { post, searchBody = false } = Astro.props;
 const { year, month, day } = getPostDateParts(post.data.date);
 ---
 
@@ -16,9 +16,8 @@ const { year, month, day } = getPostDateParts(post.data.date);
   href={sitePath(contentPath('posts', post))}
   data-reveal
   data-pinned={post.data.pinned ? 'true' : undefined}
-  data-folder={folder === undefined ? undefined : `/${folder}`}
   data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}
-  data-search-id={folder !== undefined && !post.data.encrypted ? post.id : undefined}
+  data-search-id={searchBody && !post.data.encrypted ? post.id : undefined}
 >
   <div class="post-date">
     <strong>{day}</strong>

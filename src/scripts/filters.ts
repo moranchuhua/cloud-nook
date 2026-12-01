@@ -59,7 +59,6 @@ async function loadSearchIndex(url: string, signal: AbortSignal): Promise<Map<st
 export function initializeSearch({ on, signal }: PageContext) {
   const input = document.querySelector<HTMLInputElement>('#post-search');
   if (!input) return;
-  const folderSelect = document.querySelector<HTMLSelectElement>('#post-folder');
 
   const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-search]'), (element) => ({
     element,
@@ -75,19 +74,18 @@ export function initializeSearch({ on, signal }: PageContext) {
 
   const update = () => {
     const query = normalizeSearchText(input.value);
-    const folder = folderSelect?.value ?? '';
     let count = 0;
     let changed = false;
 
     rows.forEach(({ element, id, text }) => {
       const matches = text.includes(query) || (id !== undefined && index?.get(id)?.includes(query));
-      const hidden = !matches || (folder !== '' && element.dataset.folder !== folder);
+      const hidden = !matches;
       if (setHidden(element, hidden)) changed = true;
       if (!hidden) count++;
     });
 
     const pending = Boolean(query && loading);
-    let message = `${query || folder ? '找到' : '共'} ${count} 篇文章`;
+    let message = `${query ? '找到' : '共'} ${count} 篇文章`;
     if (pending) message = '正在搜索公开文章正文…';
     else if (query && failed) message += '。正文搜索暂不可用，可修改关键词重试。';
     if (label && label.textContent !== message) label.textContent = message;
@@ -116,6 +114,5 @@ export function initializeSearch({ on, signal }: PageContext) {
   };
 
   on(input, 'input', search);
-  if (folderSelect) on(folderSelect, 'change', search);
   search();
 }

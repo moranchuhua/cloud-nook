@@ -9,14 +9,6 @@ import Layout from '../../layouts/Layout.astro';
 import PostRow from '../PostRow.astro';
 import Icon from '../Icon.astro';
 const posts = (await getCollection('posts')).sort(pinnedFirst);
-const postEntries = posts.map((post) => ({
-  post,
-  folder: post.filePath?.match(/^src\/content\/posts\/(.+)\/[^/]+$/)?.[1] ?? '',
-}));
-const folders = Array.from(new Set(postEntries.map(({ folder }) => folder))).sort((a, b) =>
-  a.localeCompare(b, 'zh-CN'),
-);
-const hasFolders = folders.some(Boolean);
 ---
 
 <Layout title="文章列表" description="浏览创作记录、代码笔记和生活随笔。">
@@ -39,31 +31,16 @@ const hasFolders = folders.some(Boolean);
         autocomplete="off"
       />
     </label>
-    {hasFolders && (
-      <label class="post-folder">
-        <span id="post-folder-label">内容目录</span>
-        <select id="post-folder" aria-labelledby="post-folder-label">
-          <option value="">所有目录</option>
-          {folders.map((folder) => (
-            <option value={`/${folder}`}>{folder || '根目录'}</option>
-          ))}
-        </select>
-      </label>
-    )}
     <p class="result-count" aria-live="polite" id="search-count">
       共 {posts.length} 篇文章
     </p>
     <div class="post-list" style="margin-top:16px">
-      {postEntries.map(({ post, folder }) => (
-        <PostRow post={post} folder={folder} />
+      {posts.map((post) => (
+        <PostRow post={post} searchBody />
       ))}
     </div>
     <p id="search-empty" class="empty-state" hidden={posts.length > 0}>
-      {posts.length === 0
-        ? '暂无文章。'
-        : hasFolders
-          ? '没有找到符合条件的文章，试试更换关键词或内容目录。'
-          : '没有找到符合条件的文章，试试更换关键词。'}
+      {posts.length === 0 ? '暂无文章。' : '没有找到符合条件的文章，试试更换关键词。'}
     </p>
   </div>
 </Layout>

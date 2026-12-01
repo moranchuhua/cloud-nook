@@ -23,7 +23,7 @@
     position: absolute;
     inset: -30% auto -30% -70%;
     width: 35%;
-    background: linear-gradient(90deg, transparent, #ffffff55, transparent);
+    background: linear-gradient(90deg, transparent, var(--button-shine, #ffffff55), transparent);
     transform: skewX(-25deg);
     transition: left 0.55s;
   }
@@ -38,6 +38,14 @@
     background: #567f9f;
     color: #fff;
     box-shadow: 0 5px 18px #507c9b20;
+  }
+  :root:not([data-theme='dark']) .primary {
+    --button-shine: #ffffff26;
+    background: var(--accent);
+    isolation: isolate;
+  }
+  :root:not([data-theme='dark']) .primary:before {
+    z-index: -1;
   }
   .secondary {
     background: var(--surface);

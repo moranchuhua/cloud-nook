@@ -21,6 +21,10 @@
     color: var(--ink);
     min-width: 0;
   }
+  :root:not([data-theme='dark']) .search-box input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
   .search-box:focus-within {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

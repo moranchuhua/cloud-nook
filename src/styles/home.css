@@ -14,7 +14,7 @@
   .hero-kicker {
     font-size: var(--font-meta);
     letter-spacing: 2px;
-    color: #55738e;
+    color: var(--muted);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -33,7 +33,7 @@
     position: relative;
   }
   .dream-word {
-    color: #5687aa;
+    color: var(--accent);
     position: relative;
     white-space: nowrap;
   }
@@ -61,7 +61,7 @@
     max-width: 28em;
     text-wrap: balance;
     line-height: 2.1;
-    color: #61738a;
+    color: var(--muted);
     letter-spacing: 0.8px;
     font-size: var(--font-description);
   }

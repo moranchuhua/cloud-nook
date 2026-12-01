@@ -27,7 +27,7 @@ const links = [
 ] as const;
 const activePath = Astro.url.pathname;
 const canonicalPath = activePath === sitePath('/404/') ? sitePath('/404.html') : activePath;
-const backgroundPath = sitePath('/images/background.jpg');
+const backgroundPath = sitePath('/images/background-6299c131a11f.webp');
 // 域名在构建时注入；未配置时省略绝对 SEO 地址，避免发布 localhost 链接。
 const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
 ---
@@ -37,6 +37,7 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" as="image" type="image/webp" href={backgroundPath} />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f7faff" />
     <title>{pageTitle}</title>
@@ -66,7 +67,7 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
     </script>
     <ClientRouter />
   </head>
-  <body>
+  <body style={`--site-background-image: url('${backgroundPath}')`}>
     <ParticleBackground variant={reading ? 'reading' : 'site'} />
     <a class="skip-link" href="#main">
       跳到主要内容

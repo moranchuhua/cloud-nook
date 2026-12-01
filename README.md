@@ -114,7 +114,7 @@ password: '替换为这篇文章的独立密码'
 | 粒子、视差和特效开关       | [站点配置](src/config/site.ts)中的 `effects`                                        |
 | 首页和关于页文案           | [首页](src/components/pages/Home.astro)和[关于页](src/components/pages/About.astro) |
 | 浅色与深色主题、背景样式   | [全局样式](src/styles/global.css)                                                   |
-| 背景和默认社交分享图       | [背景图片](public/images/background.jpg)                                            |
+| 网页背景和默认社交分享图   | [公共布局](src/layouts/Layout.astro)中的 `backgroundPath`                           |
 
 在 [Astro 配置](astro.config.mjs)中设置公开地址 `siteUrl` 和部署路径 `base`。构建时，非空的 `SITE_URL` 优先于 `siteUrl`。设置公开地址后，构建产物包含 canonical 链接、Open Graph 地址和 sitemap 条目。公开地址留空时，站点仍可访问，`sitemap.xml` 只包含配置提示。
 
@@ -123,6 +123,10 @@ password: '替换为这篇文章的独立密码'
 ### 静态托管
 
 运行 `npm run build`，发布生成的 `dist/`。托管平台需将 `/posts/` 等目录路径映射到对应的 `index.html`，并将 `404.html` 用作错误页。
+
+为 `/images/background-<哈希>.webp` 的成功响应设置 `Cache-Control: public, max-age=31536000, immutable`，其中哈希是 WebP 文件 SHA-256 的前 12 位小写十六进制字符。使用子路径部署时，在托管平台的匹配路径前加上 `base`，例如 `/blog/images/background-<哈希>.webp`。Docker 镜像中的 Nginx 已为根路径部署配置此响应头。
+
+更新网页背景时，从 [JPEG 源图](src/assets/background.jpg)导出 1500 × 1059、质量 75 的 WebP，按新文件的内容哈希命名，放入 `public/images/`，并更新公共布局中的 `backgroundPath`。网页背景和默认社交分享图共用这张 WebP，源图保存在仓库中。
 
 ### Docker
 

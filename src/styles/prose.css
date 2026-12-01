@@ -75,6 +75,20 @@
     background: none;
     color: inherit;
   }
+  .prose .mermaid-diagram {
+    margin-block: 1em;
+    padding: 16px;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: #222;
+  }
+  .prose .mermaid-diagram > svg {
+    display: block;
+    margin-inline: auto;
+  }
   .prose :not(pre) > code {
     background: var(--soft);
     padding: 3px 6px;

@@ -40,7 +40,7 @@ writeFileSync(
   fixtureContent.replace(
     'tags: []',
     'tags: [" 标签 / SiteTest?# ", "标签 / SiteTest?#", " "]\ncategory: " 分类 / SiteTest?# "',
-  ),
+  ) + '\n```mermaid\nflowchart LR\n  A[PrivateMermaidSiteTest] --> B[Secret]\n```\n',
 );
 writeFileSync(
   otherSharedFixture,
@@ -119,6 +119,15 @@ label: UI
 ---
 
 <p>{['嵌套作品', '正文'].join('')}</p>
+
+\`\`\`mermaid
+flowchart LR
+  A[PublicMermaidSiteTest] --> B[Visible]
+\`\`\`
+
+\`\`\`mermaid
+InvalidMermaidSiteTest
+\`\`\`
 `,
 );
 

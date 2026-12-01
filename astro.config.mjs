@@ -4,6 +4,7 @@ import { loadEnv } from 'vite';
 
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
+import { mermaidDiagrams } from './scripts/mermaid-diagrams.mjs';
 
 // 公开站点地址，例如 https://www.example.com。留空时省略规范链接和 sitemap 条目。
 const siteUrl = '';
@@ -23,7 +24,6 @@ export default defineConfig({
       hooks: {
         'astro:config:setup': ({ config, updateConfig }) => {
           const prefix = config.base.replace(/\/$/, '');
-          if (!prefix) return;
 
           /** @param {string} value */
           const withBase = (value) =>
@@ -35,7 +35,8 @@ export default defineConfig({
             markdown: {
               processor: satteri({
                 hastPlugins: [
-                  {
+                  mermaidDiagrams,
+                  (prefix && {
                     name: 'content-base-path',
                     element: {
                       filter: [],
@@ -50,7 +51,8 @@ export default defineConfig({
                     },
                     mdxJsxFlowElement: { filter: [], visit: rewriteAttributes },
                     mdxJsxTextElement: { filter: [], visit: rewriteAttributes },
-                  },
+                  }) ||
+                    false,
                 ],
               }),
             },
@@ -82,6 +84,7 @@ export default defineConfig({
     },
   },
   markdown: {
+    syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid', 'math'] },
     shikiConfig: {
       themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
       defaultColor: false,

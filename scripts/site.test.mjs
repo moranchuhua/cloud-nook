@@ -102,6 +102,22 @@ test('作品详情支持嵌套目录并保留一级作品地址', (context) => {
   }
 });
 
+test('Mermaid 图表预渲染为 SVG，语法错误时保留源码', (context) => {
+  const id = process.env.SITE_TEST_NESTED_WORK;
+  if (!id) return context.skip('需要通过 npm run test:site 生成 Mermaid 样例');
+
+  const work = pages.find(({ route }) => route === `/works/${id}/`);
+  assert.ok(work);
+  assert.match(work.html, /class="mermaid-diagram"[^>]*><svg\b[\s\S]*?PublicMermaidSiteTest/);
+  assert.match(work.html, /<code class="language-mermaid">InvalidMermaidSiteTest\s*<\/code>/);
+  assert.ok(
+    readdirSync(path.join(buildDirectory, '_astro')).every(
+      (name) => !/^mermaid[.-].*\.js$/.test(name),
+    ),
+    '静态产物包含客户端 Mermaid 渲染器',
+  );
+});
+
 test('The build contains the Chinese pages and no English routes', () => {
   for (const route of [
     '/',
@@ -513,6 +529,7 @@ test('受保护的正文、目录和密码不出现在发布文件中，正确�
     for (const secret of [
       'PrivateBodySiteTest',
       'PrivateHeadingSiteTest',
+      'PrivateMermaidSiteTest',
       password,
       inlinePassword,
     ]) {
@@ -546,6 +563,12 @@ test('受保护的正文、目录和密码不出现在发布文件中，正确�
       Buffer.concat([decipher.update(data.subarray(0, -16)), decipher.final()]).toString('utf8'),
     );
     assert.match(decrypted.body, /<small>PrivateBodySiteTest<\/small>/);
+    if (slug === 'shared') {
+      assert.match(
+        decrypted.body,
+        /class="mermaid-diagram"[^>]*><svg\b[\s\S]*?PrivateMermaidSiteTest/,
+      );
+    }
     assert.match(decrypted.toc, /<a href="#privateheadingsitetest">PrivateHeadingSiteTest<\/a>/);
   }
   assert.equal(sharedSalts.size, 1);

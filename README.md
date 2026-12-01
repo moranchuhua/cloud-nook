@@ -97,6 +97,8 @@ label: UI / CONCEPT
 
 文章和作品的字段定义见 [内容配置](src/content.config.ts)。
 
+在 Markdown 或 MDX 中使用 `mermaid` 围栏编写图表。Astro 在构建时将图表转成 SVG 并嵌入正文。构建含图表的内容时会使用本机安装的 Chrome，也可将 `MERMAID_CHROMIUM_PATH` 指向 Chromium 可执行文件。Docker 构建阶段已安装 Chromium 和中文字体。
+
 ## 加密文章
 
 在文章的 frontmatter 中加入 `encrypted: true`。需要独立密码时，同时填写 `password`。纯数字密码也要用引号包裹。

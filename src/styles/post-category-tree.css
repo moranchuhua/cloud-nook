@@ -3,7 +3,7 @@
 @layer components {
   .post-category-tree-scroll {
     --branch-length: clamp(0.75rem, 2vw, 1.5rem);
-    --node-width: clamp(7.5rem, 20vw, 11rem);
+    --node-min-width: clamp(7.5rem, 20vw, 11rem);
     --branch-color: var(--muted);
 
     overflow-x: auto;
@@ -29,16 +29,18 @@
 
   .post-category-tree > li > a {
     display: flex;
+    flex: none;
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
-    inline-size: var(--node-width);
+    inline-size: max-content;
+    min-inline-size: var(--node-min-width);
     min-block-size: 44px;
     padding: 10px 12px;
     border: 1px solid var(--line);
     border-radius: 8px;
     background: var(--surface);
-    overflow-wrap: anywhere;
+    white-space: nowrap;
     font-size: var(--font-control);
   }
 
@@ -53,7 +55,6 @@
 
   .post-category-tree small {
     color: var(--muted);
-    white-space: nowrap;
     font-size: var(--font-meta);
   }
 

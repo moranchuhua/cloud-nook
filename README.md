@@ -44,7 +44,7 @@ npm run astro -- dev stop
 
 ## 发布内容
 
-首次添加内容时，在 `src/content/` 下创建 `posts/` 和 `works/` 两个目录。该目录里的新文件默认由 Git 忽略，已有内容会参与本地构建。远程构建时，在执行 `npm run build` 或 `docker build` 前，将要发布的内容同步到构建环境中的对应目录。
+在 `src/content/posts/` 添加文章，在 `src/content/works/` 添加作品。仓库已跟踪这两个目录中的示例文件，修改示例仍会出现在 Git 变更中。新文件默认由 Git 忽略，并会参与本地构建。如果要在远程构建中发布新增内容，请在执行 `npm run build` 或 `docker build` 前，将这些文件同步到构建环境的对应目录。
 
 把封面和正文图片放在 `public/images/`，在 Markdown、MDX 和封面字段中使用 `/images/文件名` 引用。
 

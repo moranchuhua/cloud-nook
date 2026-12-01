@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import '../../styles/post-groups.css';
 import '../../styles/posts.css';
 import { pinnedFirst } from '../../utils/content';
+import { sitePath } from '../../utils/site-path';
 
 import Layout from '../../layouts/Layout.astro';
 import PostRow from '../PostRow.astro';
@@ -32,8 +33,9 @@ const hasFolders = folders.some(Boolean);
       <input
         id="post-search"
         type="search"
-        placeholder="搜索标题、摘要或标签…"
-        aria-label="搜索文章标题、摘要或标签"
+        placeholder="搜索标题、摘要、标签或公开正文…"
+        aria-label="搜索文章标题、摘要、标签或公开正文"
+        data-search-index={sitePath('/post-search.json')}
         autocomplete="off"
       />
     </label>

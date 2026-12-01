@@ -56,6 +56,9 @@ test('子路径部署的页面、资源和 sitemap 使用相同前缀', (context
   assert.ok(home.includes(`href="${base}/" class="active" aria-current="page"`));
   assert.ok(home.includes(`href="${base}/_astro/`));
   assert.ok(home.includes(`src="${base}/_astro/`));
+  const list = pages.find(({ route }) => route === '/posts/');
+  assert.ok(list.html.includes(`data-search-index="${base}/post-search.json"`));
+  assert.ok(existsSync(path.join(buildDirectory, 'post-search.json')));
   const sitemap = readFileSync(path.join(buildDirectory, 'sitemap.xml'), 'utf8');
   assert.deepEqual(
     [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => decodeURIComponent(url)).sort(),
@@ -64,6 +67,39 @@ test('子路径部署的页面、资源和 sitemap 使用相同前缀', (context
       .map(({ route }) => `${expectedSite}${base}${route}`)
       .sort(),
   );
+});
+
+test('作品详情支持嵌套目录并保留一级作品地址', (context) => {
+  const id = process.env.SITE_TEST_NESTED_WORK;
+  if (!id) return context.skip('需要通过 npm run test:site 生成嵌套作品样例');
+
+  const base = process.env.SITE_TEST_EXPECT_BASE || '';
+  const route = `/works/${id}/`;
+  const works = pages.find((page) => page.route === '/works/');
+  const work = pages.find((page) => page.route === route);
+  assert.ok(works, '作品列表');
+  assert.ok(work, route);
+  assert.ok(routeExists('/works/cloud-diary/'));
+
+  const cardLinks = [...works.html.matchAll(/<a\b[^>]*>/g)]
+    .map(([tag]) => attributes(tag))
+    .filter((link) => link.class === 'work-card')
+    .map((link) => decodeURIComponent(link.href));
+  assert.ok(cardLinks.includes(`${base}${route}`), '嵌套作品卡片链接');
+  assert.ok(cardLinks.includes(`${base}/works/cloud-diary/`), '一级作品卡片链接');
+  assert.match(work.html, /<h1>嵌套作品样例<\/h1>/);
+  assert.match(work.html, /<p>嵌套作品正文<\/p>/);
+  const cover = [...work.html.matchAll(/<img\b[^>]*>/g)]
+    .map(([tag]) => attributes(tag))
+    .find((image) => image.class === 'article-cover');
+  assert.equal(cover?.src, `${base}/images/cloud-diary.svg`);
+
+  if (expectedSite) {
+    const url = new URL(`${base}${route}`, expectedSite).href;
+    assert.ok(work.html.includes(`rel="canonical" href="${url}"`));
+    const sitemap = readFileSync(path.join(buildDirectory, 'sitemap.xml'), 'utf8');
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`));
+  }
 });
 
 test('The build contains the Chinese pages and no English routes', () => {
@@ -440,6 +476,26 @@ test('Canonical links and sitemap reflect the configured domain', () => {
     for (const match of sitemap.matchAll(/<loc>(.*?)<\/loc>/g))
       assert.equal(new URL(match[1]).origin, new URL(expectedSite).origin);
   }
+});
+
+test('搜索索引收录公开 Markdown 和 MDX 的渲染正文，排除加密文章', (context) => {
+  const fixture = process.env.SITE_TEST_ENCRYPTED_POST;
+  const pinned = process.env.SITE_TEST_PINNED_POST;
+  if (!fixture || !pinned) return context.skip('需要通过 npm run test:site 生成搜索样例');
+
+  const index = JSON.parse(readFileSync(path.join(buildDirectory, 'post-search.json'), 'utf8'));
+  assert.match(index[`${fixture}/earlier`], /公开的 正文锚点 & 示例。/);
+  assert.match(index[`${pinned}/unpinned-tag`], /MDX 渲染正文/);
+  assert.doesNotMatch(index[`${pinned}/unpinned-tag`], /HiddenSearchFixture/);
+  for (const slug of ['shared', 'shared-other', 'inline', 'inline-other']) {
+    assert.equal(Object.hasOwn(index, `${fixture}/${slug}`), false);
+  }
+
+  const list = pages.find(({ route }) => route === '/posts/');
+  assert.ok(list.html.includes('data-search-index="/post-search.json"'));
+  assert.ok(list.html.includes(`data-search-id="${fixture}/earlier"`));
+  assert.ok(!list.html.includes(`data-search-id="${fixture}/inline"`));
+  assert.ok(!list.html.includes('正文锚点'));
 });
 
 test('受保护的正文、目录和密码不出现在发布文件中，正确密码可解密', (context) => {

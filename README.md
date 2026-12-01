@@ -2,6 +2,8 @@
 
 云间小筑是一个用 Astro、TypeScript 和 GSAP 构建的中文个人站点。用 Markdown 或 MDX 写文章、展示作品，读者可以搜索文章，按分类、标签或归档浏览，也可以按类别筛选作品。文章详情提供正文目录和阅读进度，站点支持浅色和深色主题，并遵循系统的减少动画偏好。
 
+文章列表支持搜索标题、摘要、标签和公开正文，并可同时按内容目录筛选。正文索引在静态构建时生成，在首次输入关键词时加载。加密文章可通过公开的标题、摘要或标签搜索。
+
 ## 技术栈
 
 下表中的版本来自 [依赖锁文件](package-lock.json)。
@@ -73,6 +75,8 @@ category: [前端, Astro]
 ### 添加作品
 
 将示例保存为 `src/content/works/cloud-diary.md`，默认访问路径为 `/works/cloud-diary/`。示例里的八个字段均为必填项，`category` 使用一个字符串，`cover` 指向封面图片。
+
+作品也可以放在多级目录中。例如，`src/content/works/design/ui/cloud-diary.md` 对应 `/works/design/ui/cloud-diary/`。
 
 ```markdown
 ---

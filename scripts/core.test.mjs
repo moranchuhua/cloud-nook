@@ -97,6 +97,7 @@ function mockListDocument(t, selectors, ids) {
   let changes = 0;
   document.addEventListener('cloud:layout-change', () => changes++);
   return {
+    signal: new AbortController().signal,
     on: (target, event, callback) => target.addEventListener(event, callback),
     changes: () => changes,
   };
@@ -195,4 +196,84 @@ test('文章目录筛选与关键词搜索同时生效', (t) => {
     [true, false, true],
   );
   assert.equal(count.textContent, '找到 1 篇文章');
+});
+
+test('首次输入时才加载正文索引，并用最新关键词和目录筛选', async (t) => {
+  const input = Object.assign(new EventTarget(), {
+    value: '',
+    dataset: { searchIndex: '/blog/post-search.json' },
+  });
+  const folder = Object.assign(new EventTarget(), { value: '' });
+  const rows = [
+    { hidden: false, dataset: { search: '文章甲', searchId: 'a', folder: '/' } },
+    { hidden: false, dataset: { search: '文章乙', searchId: 'b', folder: '/笔记' } },
+    { hidden: false, dataset: { search: '加密文章', folder: '/笔记' } },
+  ];
+  const count = { textContent: '' };
+  const empty = { hidden: true };
+  const page = mockListDocument(
+    t,
+    { '#post-search': [input], '#post-folder': [folder], '[data-search]': rows },
+    { 'search-count': count, 'search-empty': empty },
+  );
+  const { promise, resolve } = Promise.withResolvers();
+  const request = t.mock.method(globalThis, 'fetch', () => promise);
+  const search = (value) => {
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+
+  initializeSearch(page);
+  assert.equal(request.mock.callCount(), 0);
+  search('旧关键词');
+  search(' Astro   正文 ');
+  folder.value = '/笔记';
+  folder.dispatchEvent(new Event('change'));
+  assert.equal(request.mock.callCount(), 1);
+  assert.equal(request.mock.calls[0].arguments[0], '/blog/post-search.json');
+  assert.equal(request.mock.calls[0].arguments[1].signal, page.signal);
+  assert.equal(empty.hidden, true);
+
+  resolve(Response.json({ a: 'Astro 正文', b: 'ASTRO\n正文' }));
+  await new Promise(setImmediate);
+  assert.deepEqual(
+    rows.map(({ hidden }) => hidden),
+    [true, false, true],
+  );
+  assert.equal(count.textContent, '找到 1 篇文章');
+
+  search('加密文章');
+  assert.deepEqual(
+    rows.map(({ hidden }) => hidden),
+    [true, true, false],
+  );
+  assert.equal(request.mock.callCount(), 1);
+});
+
+test('正文索引无效时保留标题匹配，修改关键词后可恢复全文搜索', async (t) => {
+  const input = Object.assign(new EventTarget(), {
+    value: '文章标题',
+    dataset: { searchIndex: '/post-search.json' },
+  });
+  const row = { hidden: false, dataset: { search: '文章标题', searchId: 'a' } };
+  const count = { textContent: '' };
+  const page = mockListDocument(
+    t,
+    { '#post-search': [input], '[data-search]': [row] },
+    { 'search-count': count },
+  );
+  const request = t.mock.method(globalThis, 'fetch', async () => Response.json({ a: '公开正文' }));
+  request.mock.mockImplementationOnce(async () => Response.json({ a: 42 }));
+
+  initializeSearch(page);
+  await new Promise(setImmediate);
+  assert.equal(row.hidden, false);
+  assert.match(count.textContent, /找到 1 篇文章。正文搜索暂不可用/);
+
+  input.value = '公开正文';
+  input.dispatchEvent(new Event('input'));
+  await new Promise(setImmediate);
+  assert.equal(row.hidden, false);
+  assert.equal(count.textContent, '找到 1 篇文章');
+  assert.equal(request.mock.callCount(), 2);
 });

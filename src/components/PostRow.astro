@@ -18,6 +18,7 @@ const { year, month, day } = getPostDateParts(post.data.date);
   data-pinned={post.data.pinned ? 'true' : undefined}
   data-folder={folder === undefined ? undefined : `/${folder}`}
   data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`}
+  data-search-id={folder !== undefined && !post.data.encrypted ? post.id : undefined}
 >
   <div class="post-date">
     <strong>{day}</strong>

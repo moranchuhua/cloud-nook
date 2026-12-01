@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -14,7 +14,7 @@ const earlierFixture = path.join(fixtureDir, 'earlier.md');
 const pinnedDir = mkdtempSync(path.join(root, 'src', 'content', 'posts', 'pinned-test-'));
 const pinnedNewerFixture = path.join(pinnedDir, 'pinned-newer.md');
 const pinnedFixture = path.join(pinnedDir, 'pinned.md');
-const unpinnedTagFixture = path.join(pinnedDir, 'unpinned-tag.md');
+const unpinnedTagFixture = path.join(pinnedDir, 'unpinned-tag.mdx');
 const inlinePassword = '00048162872105046925';
 const fixtureContent = `---
 title: Password-protected article fixture
@@ -69,7 +69,7 @@ tags: []
 category: ["分类 / SiteTest?#", Web]
 ---
 
-An earlier article.
+公开的 **正文锚点** &amp; 示例。
 
 ![Fixture preview](/images/sunset-station.svg)
 `,
@@ -92,9 +92,37 @@ writeFileSync(
   pinnedFixture,
   pinnedContent('Pinned older fixture', '1998-06-15', true, 'Astro', '内容 / 集合?#'),
 );
-writeFileSync(unpinnedTagFixture, pinnedContent('Unpinned tag fixture', '1998-06-25', false));
+writeFileSync(
+  unpinnedTagFixture,
+  `${pinnedContent('Unpinned tag fixture', '1998-06-25', false)}
+<p>{['MDX', '渲染正文'].join(' ')}</p>
 
-// 使用独立输出目录，验证两种 SEO 模式，保留正常 dist 供开发者预览。
+<span hidden>HiddenSearchFixture</span>
+`,
+);
+
+const worksDir = mkdtempSync(path.join(root, 'src', 'content', 'works', 'works-test-'));
+const nestedWorksDir = path.join(worksDir, '设计');
+const nestedWorkFixture = path.join(nestedWorksDir, 'cloud-diary.mdx');
+mkdirSync(nestedWorksDir);
+writeFileSync(
+  nestedWorkFixture,
+  `---
+title: 嵌套作品样例
+description: 验证多级作品详情路由
+date: 2000-01-01
+tags: []
+category: 界面设计
+cover: /images/cloud-diary.svg
+color: '#d7e8f4'
+label: UI
+---
+
+<p>{['嵌套作品', '正文'].join('')}</p>
+`,
+);
+
+// 使用独立输出目录，验证部署场景，保留正常 dist 供开发者预览。
 try {
   for (const [mode, site, base = ''] of [
     ['no-site', ''],
@@ -110,6 +138,7 @@ try {
       SITE_TEST_BUILD_DIR: output,
       SITE_TEST_ENCRYPTED_POST: path.basename(fixtureDir).toLowerCase(),
       SITE_TEST_PINNED_POST: path.basename(pinnedDir).toLowerCase(),
+      SITE_TEST_NESTED_WORK: `${path.basename(worksDir).toLowerCase()}/设计/cloud-diary`,
       SITE_TEST_INLINE_POST_PASSWORD: inlinePassword,
       POSTS_PASSWORD: 'SiteTest-Passphrase-f4237850b3f9',
     };
@@ -122,7 +151,11 @@ try {
         '--outDir',
         output,
       ],
-      ['--test', ...(base ? ['--test-name-pattern=子路径部署'] : []), 'scripts/site.test.mjs'],
+      [
+        '--test',
+        ...(base ? ['--test-name-pattern=子路径部署|作品详情支持嵌套目录'] : []),
+        'scripts/site.test.mjs',
+      ],
     ]) {
       // 直接调用 Node，避免 Windows 的 cmd 转义和 npm 子命令差异。
       const result = spawnSync(process.execPath, args, { cwd: root, env, stdio: 'inherit' });
@@ -159,6 +192,9 @@ try {
     }
   }
 } finally {
+  unlinkSync(nestedWorkFixture);
+  rmdirSync(nestedWorksDir);
+  rmdirSync(worksDir);
   unlinkSync(fixture);
   unlinkSync(otherSharedFixture);
   unlinkSync(inlineFixture);

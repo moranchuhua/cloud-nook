@@ -5,7 +5,7 @@ import { initializeParticles } from './particles';
 import { initializePointerEffects } from './pointer';
 import { initializePostUnlock } from './post-unlock';
 import { initializeReading } from './reading';
-import { initializeTheme } from './theme';
+import { initializeTheme, resolveTheme } from './theme';
 import { effects } from '../config/site';
 import { createPageContext, type Cleanup, type EffectsContext } from './lifecycle';
 
@@ -68,5 +68,5 @@ document.addEventListener('astro:before-swap', (event) => {
   disposeEffects = undefined;
   disposePage?.();
   disposePage = undefined;
-  event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme;
+  event.newDocument.documentElement.dataset.theme = resolveTheme();
 });

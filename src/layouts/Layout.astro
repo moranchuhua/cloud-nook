@@ -1,5 +1,5 @@
 ---
-import { profile } from '../config/site';
+import { daylight, profile } from '../config/site';
 import { sitePath } from '../utils/site-path';
 import '../styles/layout.css';
 import '../styles/shared.css';
@@ -48,19 +48,20 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
     <meta property="og:locale" content="zh_CN" />
     {canonical && <meta property="og:url" content={canonical.href} />}
     {Astro.site && <meta property="og:image" content={new URL(backgroundPath, Astro.site).href} />}
-    <script is:inline>
+    <script is:inline define:vars={{ daylight }}>
       // 首次绘制前恢复主题，避免深色模式短暂闪白；交互状态由 theme.ts 同步。
       (() => {
         let theme;
         try {
           theme = localStorage.getItem('cloud-theme');
         } catch {}
+        const hour = new Date().getHours();
         document.documentElement.dataset.theme =
           theme === 'dark' || theme === 'light'
             ? theme
-            : matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'light';
+            : hour >= daylight.startHour && hour < daylight.endHour
+              ? 'light'
+              : 'dark';
       })();
     </script>
     <ClientRouter />

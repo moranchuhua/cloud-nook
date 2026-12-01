@@ -1,3 +1,4 @@
+import { daylight } from '../config/site';
 import type { PageContext } from './lifecycle';
 
 type Theme = 'light' | 'dark';
@@ -6,6 +7,11 @@ try {
   const saved = localStorage.getItem('cloud-theme');
   if (saved === 'light' || saved === 'dark') manualTheme = saved;
 } catch {}
+
+export function resolveTheme(): Theme {
+  const hour = new Date().getHours();
+  return manualTheme ?? (hour >= daylight.startHour && hour < daylight.endHour ? 'light' : 'dark');
+}
 
 export function initializeTheme({ on }: PageContext) {
   const themeButton = document.querySelector('.theme-toggle');
@@ -26,9 +32,8 @@ export function initializeTheme({ on }: PageContext) {
         : '白昼云间小筑：晴空、远山与窗边的书桌和白猫',
     );
   };
-  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
-  const syncTheme = () => setTheme(manualTheme ?? (systemTheme.matches ? 'dark' : 'light'));
-  syncTheme();
+  const current = document.documentElement.dataset.theme;
+  setTheme(current === 'dark' || current === 'light' ? current : resolveTheme());
   if (themeButton)
     on(themeButton, 'click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -38,5 +43,4 @@ export function initializeTheme({ on }: PageContext) {
         localStorage.setItem('cloud-theme', next);
       } catch {}
     });
-  on(systemTheme, 'change', syncTheme);
 }

@@ -19,3 +19,5 @@ export const effects = {
   parallax: 10,
   tilt: 3,
 };
+
+export const daylight = { startHour: 7, endHour: 19 };

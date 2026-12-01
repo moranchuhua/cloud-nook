@@ -4,7 +4,8 @@
   body {
     isolation: isolate;
   }
-  .particle-background {
+  .particle-background,
+  .background-bubbles {
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -29,6 +30,58 @@
   .particle-background-end {
     inset-inline-start: auto;
   }
+  .background-bubble {
+    --bubble-drift: 18px;
+    --bubble-border: #6c9ec6a6;
+    --bubble-highlight: #ffffffdb;
+    --bubble-fill: #9ac8ed36;
+
+    display: none;
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: calc(var(--bubble-position) - var(--bubble-size) / 2);
+    width: var(--bubble-size);
+    height: var(--bubble-size);
+    border: 1px solid var(--bubble-border);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 28%, var(--bubble-highlight), transparent 42%),
+      linear-gradient(145deg, transparent 45%, var(--bubble-fill));
+    opacity: 0;
+  }
+  :root[data-theme='dark'] .background-bubble {
+    --bubble-border: #a9b8eaa6;
+    --bubble-highlight: #e3e8ffbf;
+    --bubble-fill: #9eafea40;
+  }
+  .background-bubble:nth-child(even) {
+    --bubble-direction: -1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    body[data-effects='true'] .background-bubble {
+      display: block;
+      animation: bubble-rise var(--bubble-duration) linear var(--bubble-delay) infinite;
+    }
+    body[data-effects-paused] .background-bubble {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes bubble-rise {
+    0% {
+      transform: translate(0, 0);
+    }
+    16%,
+    78% {
+      opacity: 0.72;
+    }
+    50% {
+      transform: translate(calc(var(--bubble-drift) * var(--bubble-direction, 1)), -50vh);
+    }
+    100% {
+      transform: translate(0, calc(-100vh - var(--bubble-size)));
+      opacity: 0;
+    }
+  }
 }
 
 @layer responsive {
@@ -40,6 +93,9 @@
   @media (max-width: 760px) {
     .particle-background[data-particles='reading'] {
       width: 12px;
+    }
+    .background-bubble:nth-child(n + 5) {
+      display: none;
     }
   }
 }

@@ -24,7 +24,14 @@ function initializeEffects() {
     fine,
   };
 
-  document.body.dataset.effects = String(page.animated);
+  const body = document.body;
+  body.dataset.effects = String(page.animated);
+  if (page.animated) {
+    const syncVisibility = () => body.toggleAttribute('data-effects-paused', document.hidden);
+    syncVisibility();
+    page.on(document, 'visibilitychange', syncVisibility);
+    page.cleanups.push(() => body.removeAttribute('data-effects-paused'));
+  }
   initializePointerEffects(page);
   initializeParticles(page);
 

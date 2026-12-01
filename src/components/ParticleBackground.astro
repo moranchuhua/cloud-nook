@@ -6,21 +6,39 @@ interface Props {
 }
 
 const { variant } = Astro.props;
+const layers = variant === 'reading' ? ['start', 'end'] : [''];
+const bubbles = [
+  { position: 8, size: 19, duration: 24, offset: 8 },
+  { position: 31, size: 12, duration: 30, offset: 19 },
+  { position: 67, size: 24, duration: 33, offset: 13 },
+  { position: 89, size: 15, duration: 27, offset: 21 },
+  { position: 19, size: 11, duration: 26, offset: 2 },
+  { position: 46, size: 22, duration: 34, offset: 26 },
+  { position: 58, size: 14, duration: 29, offset: 4 },
+  { position: 79, size: 18, duration: 31, offset: 16 },
+];
 ---
 
-{variant === 'reading' ? (
-  <>
-    <div
-      class="particle-background particle-background-start"
-      data-particles="reading"
-      aria-hidden="true"
-    />
-    <div
-      class="particle-background particle-background-end"
-      data-particles="reading"
-      aria-hidden="true"
-    />
-  </>
-) : (
-  <div class="particle-background" data-particles={variant} aria-hidden="true" />
+{layers.map((side) => (
+  <div
+    class:list={['particle-background', side && `particle-background-${side}`]}
+    data-particles={variant}
+    aria-hidden="true"
+  />
+))}
+
+{variant !== 'scene' && (
+  <div class="background-bubbles" aria-hidden="true">
+    {bubbles.map(({ position, size, duration, offset }) => (
+      <span
+        class="background-bubble"
+        style={{
+          '--bubble-position': `${position}%`,
+          '--bubble-size': `${size}px`,
+          '--bubble-duration': `${duration}s`,
+          '--bubble-delay': `${-offset}s`,
+        }}
+      />
+    ))}
+  </div>
 )}

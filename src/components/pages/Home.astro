@@ -98,6 +98,15 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
           <PostRow post={post} />
         ))}
       </div>
+      <img
+        class="journal-decoration"
+        src={sitePath('/images/journal-decoration-ab5e80d1e7ea.webp')}
+        alt=""
+        width="640"
+        height="505"
+        loading="lazy"
+        decoding="async"
+      />
     </section>
   </div>
 </Layout>

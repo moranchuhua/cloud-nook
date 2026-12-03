@@ -132,9 +132,9 @@ password: '替换为这篇文章的独立密码'
 
 运行 `npm run build`，发布生成的 `dist/`。托管平台需将 `/posts/` 等目录路径映射到对应的 `index.html`，并将 `404.html` 用作错误页。
 
-为 `/images/background-<哈希>.webp` 的成功响应设置 `Cache-Control: public, max-age=31536000, immutable`，其中哈希是 WebP 文件 SHA-256 的前 12 位小写十六进制字符。使用子路径部署时，在托管平台的匹配路径前加上 `base`，例如 `/blog/images/background-<哈希>.webp`。Docker 镜像中的 Nginx 已为根路径部署配置此响应头。
+`public/images/` 中的压缩图片使用不带哈希后缀的文件名，例如 `background.webp` 和 `journal-decoration.webp`。为 `/images/` 下的图片成功响应设置 `Cache-Control: public, no-cache`，使浏览器在使用缓存前验证图片是否更新。使用子路径部署时，在托管平台的匹配路径前加上 `base`，例如 `/blog/images/`。Docker 镜像中的 Nginx 已为根路径部署配置此响应头。
 
-更新网页背景时，从 [JPEG 源图](src/assets/background.jpg)导出 1500 × 1059、质量 75 的 WebP，按新文件的内容哈希命名，放入 `public/images/`，并更新公共布局中的 `backgroundPath`。网页背景和默认社交分享图共用这张 WebP，源图保存在仓库中。
+更新网页背景时，从 [JPEG 源图](src/assets/background.jpg)导出 1500 × 1059、质量 75 的 WebP，保存为 `public/images/background.webp`。网页背景和默认社交分享图共用这张 WebP，源图保存在仓库中。
 
 ### Docker
 

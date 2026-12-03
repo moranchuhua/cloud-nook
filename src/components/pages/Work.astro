@@ -10,6 +10,8 @@ interface Props {
   work: CollectionEntry<'works'>;
 }
 const { work } = Astro.props;
+const coverSrc =
+  typeof work.data.cover === 'string' ? sitePath(work.data.cover) : work.data.cover.src;
 const { Content, headings } = await render(work);
 ---
 
@@ -37,7 +39,7 @@ const { Content, headings } = await render(work);
       </header>
       <img
         class="article-cover"
-        src={sitePath(work.data.cover)}
+        src={coverSrc}
         width="800"
         height="560"
         alt={`《${work.data.title}》的封面`}

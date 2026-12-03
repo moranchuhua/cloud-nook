@@ -30,11 +30,18 @@ const posts = defineCollection({
 });
 const works = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/works' }),
-  schema: common.extend({
-    category: z.string().trim().min(1),
-    cover: z.string().trim().min(1),
-    color: z.string().trim().min(1),
-    label: z.string().trim().min(1),
-  }),
+  schema: ({ image }) =>
+    common.extend({
+      category: z.string().trim().min(1),
+      cover: z.union([
+        z
+          .string()
+          .trim()
+          .regex(/^(?:\/|https?:\/\/)/),
+        image(),
+      ]),
+      color: z.string().trim().min(1),
+      label: z.string().trim().min(1),
+    }),
 });
 export const collections = { posts, works };

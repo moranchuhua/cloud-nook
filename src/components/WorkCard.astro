@@ -8,6 +8,8 @@ interface Props {
   index?: number;
 }
 const { work, index = 0 } = Astro.props;
+const coverSrc =
+  typeof work.data.cover === 'string' ? sitePath(work.data.cover) : work.data.cover.src;
 ---
 
 <div
@@ -18,7 +20,7 @@ const { work, index = 0 } = Astro.props;
 >
   <a class="work-card" href={sitePath(contentPath('works', work))}>
     <div class="work-cover">
-      <img src={sitePath(work.data.cover)} width="800" height="560" loading="lazy" alt="" />
+      <img src={coverSrc} width="800" height="560" loading="lazy" alt="" />
       <span class="work-open">查看作品 ↗</span>
     </div>
     <div class="work-info">

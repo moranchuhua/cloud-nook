@@ -79,14 +79,14 @@ test('作品详情支持嵌套目录并保留一级作品地址', (context) => {
   const work = pages.find((page) => page.route === route);
   assert.ok(works, '作品列表');
   assert.ok(work, route);
-  assert.ok(routeExists('/works/cloud-diary/'));
+  assert.ok(routeExists('/works/prompt-website/'));
 
   const cardLinks = [...works.html.matchAll(/<a\b[^>]*>/g)]
     .map(([tag]) => attributes(tag))
     .filter((link) => link.class === 'work-card')
     .map((link) => decodeURIComponent(link.href));
   assert.ok(cardLinks.includes(`${base}${route}`), '嵌套作品卡片链接');
-  assert.ok(cardLinks.includes(`${base}/works/cloud-diary/`), '一级作品卡片链接');
+  assert.ok(cardLinks.includes(`${base}/works/prompt-website/`), '一级作品卡片链接');
   assert.match(work.html, /<h1>嵌套作品样例<\/h1>/);
   assert.match(work.html, /<p>嵌套作品正文<\/p>/);
   const cover = [...work.html.matchAll(/<img\b[^>]*>/g)]

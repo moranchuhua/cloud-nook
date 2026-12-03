@@ -7,6 +7,7 @@ import { initializePointerEffects } from './pointer';
 import { initializePostUnlock } from './post-unlock';
 import { initializeReading } from './reading';
 import { initializeTheme, resolveTheme } from './theme';
+import { initializeTables } from './tables';
 import { effects } from '../config/site';
 import { createPageContext, type Cleanup, type EffectsContext } from './lifecycle';
 
@@ -58,6 +59,7 @@ document.addEventListener('astro:page-load', () => {
   initializeFilters(page);
   initializeSearch(page);
   const initializeArticle = () => {
+    initializeTables(page);
     initializeImagePreview(page);
     initializeReading(page);
   };

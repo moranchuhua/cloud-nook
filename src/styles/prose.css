@@ -111,14 +111,47 @@
     border-collapse: collapse;
     width: 100%;
     font-size: var(--font-description);
+    background: var(--surface);
+    overflow-wrap: normal;
   }
-  .prose table + table {
+  .prose table + table,
+  .prose .table-container + .table-container {
     margin-block-start: 20px;
+  }
+  .prose .table-container {
+    max-width: 100%;
+    margin-block-end: 22px;
+  }
+  .prose .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .prose .table-scroll:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .prose .table-scroll-hint {
+    margin-block-start: 6px;
+    color: var(--muted);
+    font-size: var(--font-meta);
   }
   .prose td,
   .prose th {
     padding: 10px;
     border: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .prose th,
+  .prose .table-cell-compact {
+    white-space: nowrap;
+  }
+  .prose .table-scroll td:not(.table-cell-compact) {
+    min-width: 16rem;
+    max-width: 28rem;
+    overflow-wrap: anywhere;
+  }
+  .prose th {
+    background: var(--soft);
   }
 }
 @layer responsive {

@@ -96,12 +96,11 @@
     font-size: 0.85em;
   }
   .prose img {
+    display: block;
     border-radius: 9px;
-    width: 100%;
+    max-width: 100%;
     height: auto;
-    aspect-ratio: 1.5;
-    object-fit: cover;
-    margin: 25px 0;
+    margin: 25px auto;
   }
   .prose hr {
     border: 0;

@@ -2,6 +2,7 @@ import { initializeCursorTrail } from './cursor-trail';
 import { initializeDialog } from './dialog';
 import { initializeFilters, initializeSearch } from './filters';
 import { initializeImagePreview } from './image-preview';
+import { initializeMermaid } from './mermaid-diagrams';
 import { initializeParticles } from './particles';
 import { initializePointerEffects } from './pointer';
 import { initializePostUnlock } from './post-unlock';
@@ -59,6 +60,7 @@ document.addEventListener('astro:page-load', () => {
   initializeFilters(page);
   initializeSearch(page);
   const initializeArticle = () => {
+    initializeMermaid(page);
     initializeTables(page);
     initializeImagePreview(page);
     initializeReading(page);

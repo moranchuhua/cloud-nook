@@ -4,7 +4,6 @@ import { loadEnv } from 'vite';
 
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
-import { mermaidDiagrams } from './scripts/mermaid-diagrams.mjs';
 
 // 公开站点地址，例如 https://www.example.com。留空时省略规范链接和 sitemap 条目。
 const siteUrl = '';
@@ -35,7 +34,6 @@ export default defineConfig({
             markdown: {
               processor: satteri({
                 hastPlugins: [
-                  mermaidDiagrams,
                   (prefix && {
                     name: 'content-base-path',
                     element: {

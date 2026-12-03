@@ -2,13 +2,6 @@ FROM node:24-bookworm-slim AS build
 
 WORKDIR /app
 
-# Render Mermaid diagrams with Chromium and Chinese fonts in the build stage.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends chromium fonts-noto-cjk \
-    && rm -rf /var/lib/apt/lists/*
-ENV MERMAID_CHROMIUM_PATH=/usr/bin/chromium
-ENV MERMAID_CHROMIUM_NO_SANDBOX=1
-
 # Cache dependency installation until the lockfile changes.
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund

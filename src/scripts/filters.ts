@@ -58,7 +58,8 @@ async function loadSearchIndex(url: string, signal: AbortSignal): Promise<Map<st
 
 export function initializeSearch({ on, signal }: PageContext) {
   const input = document.querySelector<HTMLInputElement>('#post-search');
-  if (!input) return;
+  const list = document.getElementById('post-list');
+  if (!input && !list) return;
 
   const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-search]'), (element) => ({
     element,
@@ -67,7 +68,6 @@ export function initializeSearch({ on, signal }: PageContext) {
   }));
   const label = document.getElementById('search-count');
   const empty = document.getElementById('search-empty');
-  const list = document.getElementById('post-list');
   const pagination = document.getElementById('post-pagination');
   const previous = document.querySelector<HTMLButtonElement>('#post-page-prev');
   const next = document.querySelector<HTMLButtonElement>('#post-page-next');
@@ -76,13 +76,13 @@ export function initializeSearch({ on, signal }: PageContext) {
   const pageSize =
     Number.isSafeInteger(configuredSize) && configuredSize > 0 ? configuredSize : Infinity;
   let currentPage = 1;
-  const indexUrl = rows.some(({ id }) => id !== undefined) ? input.dataset.searchIndex : undefined;
+  const indexUrl = rows.some(({ id }) => id !== undefined) ? input?.dataset.searchIndex : undefined;
   let index: Map<string, string> | undefined;
   let loading = false;
   let failed = false;
 
   const update = () => {
-    const query = normalizeSearchText(input.value);
+    const query = normalizeSearchText(input?.value ?? '');
     let changed = false;
     const matches = rows.filter(
       ({ id, text }) =>
@@ -126,7 +126,7 @@ export function initializeSearch({ on, signal }: PageContext) {
 
   const search = () => {
     currentPage = 1;
-    if (indexUrl && input.value.trim() && !index && !loading) {
+    if (indexUrl && input?.value.trim() && !index && !loading) {
       loading = true;
       failed = false;
       void fetchIndex(indexUrl);
@@ -141,6 +141,6 @@ export function initializeSearch({ on, signal }: PageContext) {
   };
   if (previous) on(previous, 'click', () => changePage(-1));
   if (next) on(next, 'click', () => changePage(1));
-  on(input, 'input', search);
+  if (input) on(input, 'input', search);
   search();
 }

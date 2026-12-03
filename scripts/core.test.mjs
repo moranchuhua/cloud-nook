@@ -273,6 +273,55 @@ test('文章每页显示十篇，搜索跨页匹配并回到首页，末页和�
   assert.equal(visible().length, 10);
 });
 
+test('分类和标签列表无需搜索框即可分页，不超过十篇时隐藏分页', (t) => {
+  for (const count of [0, 10, 23]) {
+    const rows = Array.from({ length: count }, () => ({ hidden: false, dataset: {} }));
+    const previous = Object.assign(new EventTarget(), { disabled: false });
+    const next = Object.assign(new EventTarget(), { disabled: false });
+    const pagination = { hidden: true };
+    const status = { textContent: '' };
+    let scrolls = 0;
+    const page = mockListDocument(
+      t,
+      {
+        '[data-search]': rows,
+        '#post-page-prev': [previous],
+        '#post-page-next': [next],
+      },
+      {
+        'post-list': {
+          dataset: { pageSize: '10' },
+          scrollIntoView() {
+            scrolls++;
+          },
+        },
+        'post-pagination': pagination,
+        'post-page-status': status,
+      },
+    );
+    const visible = () => rows.flatMap((row, index) => (row.hidden ? [] : [index]));
+    initializeSearch(page);
+    assert.equal(visible().length, Math.min(count, 10));
+    assert.equal(previous.disabled, true);
+    assert.equal(pagination.hidden, count <= 10);
+    assert.equal(next.disabled, count <= 10);
+    if (count <= 10) continue;
+
+    next.dispatchEvent(new Event('click'));
+    assert.deepEqual(
+      visible(),
+      Array.from({ length: 10 }, (_, index) => index + 10),
+    );
+    next.dispatchEvent(new Event('click'));
+    assert.deepEqual(visible(), [20, 21, 22]);
+    assert.equal(next.disabled, true);
+    previous.dispatchEvent(new Event('click'));
+    assert.equal(status.textContent, '第 2 / 3 页');
+    assert.equal(visible().length, 10);
+    assert.equal(scrolls, 3);
+  }
+});
+
 test('首次输入时才加载正文索引，并使用最新关键词搜索', async (t) => {
   const input = Object.assign(new EventTarget(), {
     value: '',

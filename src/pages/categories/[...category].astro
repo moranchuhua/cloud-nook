@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import type { InferGetStaticPropsType } from 'astro';
 import PostCategoryList from '../../components/PostCategoryList.astro';
 import PostRow from '../../components/PostRow.astro';
+import PostPagination from '../../components/PostPagination.astro';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/post-groups.css';
 import { buildPostCategoryIndex } from '../../utils/post-categories';
@@ -45,10 +46,11 @@ const title = [...ancestors.map((category) => category.name), name].join(' / ');
         <PostCategoryList categories={children} />
       </section>
     )}
-    <div class="post-list">
+    <div id="post-list" class="post-list" data-page-size="10">
       {posts.map((post) => (
         <PostRow post={post} />
       ))}
     </div>
+    <PostPagination />
   </div>
 </Layout>

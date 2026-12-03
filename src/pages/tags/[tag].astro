@@ -3,6 +3,7 @@ import { sitePath } from '../../utils/site-path';
 import { getCollection } from 'astro:content';
 import type { InferGetStaticPropsType } from 'astro';
 import PostRow from '../../components/PostRow.astro';
+import PostPagination from '../../components/PostPagination.astro';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/post-groups.css';
 import { buildPostTagIndex } from '../../utils/post-tags';
@@ -31,10 +32,11 @@ const { name, posts } = Astro.props;
         #
       </span>
     </header>
-    <div class="post-list">
+    <div id="post-list" class="post-list" data-page-size="10">
       {posts.map((post) => (
         <PostRow post={post} />
       ))}
     </div>
+    <PostPagination />
   </div>
 </Layout>

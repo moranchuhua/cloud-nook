@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createDecipheriv, createHash, pbkdf2Sync } from 'node:crypto';
+import { createDecipheriv, pbkdf2Sync } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -228,7 +228,9 @@ test('标签总览去重，标签页按完整标签匹配并按日期倒序列�
   const articleLinks = ({ html }) =>
     [...html.matchAll(/<a class="post-row" href="([^"]+)"/g)].map((match) => match[1]);
   const shared = findTagPage('标签 / SiteTest?#', 2);
-  const similar = findTagPage('标签 - SiteTest', 1);
+  const similar = findTagPage('另一标签 - SiteTest', 1);
+  assert.equal(shared.route, '/tags/标签-sitetest/');
+  assert.equal(similar.route, '/tags/另一标签-sitetest/');
   assert.notEqual(shared.route, similar.route);
   assert.deepEqual(articleLinks(shared), [
     `/posts/${fixture}/shared-other/`,
@@ -267,15 +269,17 @@ test('多级文章分类保留一级地址，跨目录汇总，且区分同名�
   const overview = htmlAt('/categories/');
   const rootName = '分类 / SiteTest?#';
   const root = categoryFrom(overview, rootName, 5);
-  const legacyHash = createHash('sha256').update(rootName).digest('hex').slice(0, 16);
-  assert.equal(root, `/categories/${encodeURIComponent(`分类-sitetest-${legacyHash}`)}/`);
-  const otherRoot = categoryFrom(overview, '分类 - SiteTest', 1);
+  assert.equal(root, `/categories/${encodeURIComponent('分类-sitetest')}/`);
+  const otherRoot = categoryFrom(overview, '另一分类 - SiteTest', 1);
   assert.notEqual(root, otherRoot);
   const astro = categoryFrom(htmlAt(root), 'Astro', 2);
   const web = categoryFrom(htmlAt(root), 'Web', 1);
   const otherAstro = categoryFrom(htmlAt(otherRoot), 'Astro', 1);
   const topic = categoryFrom(htmlAt(astro), '内容 / 集合?#', 2);
   const deep = categoryFrom(htmlAt(topic), '深入', 1);
+  assert.equal(astro, `${root}astro/`);
+  assert.equal(topic, `${astro}${encodeURIComponent('内容-集合')}/`);
+  assert.equal(deep, `${topic}${encodeURIComponent('深入')}/`);
   assert.equal(astro.slice(root.length), otherAstro.slice(otherRoot.length));
   assert.notEqual(astro, otherAstro);
   for (const [parent, children] of [

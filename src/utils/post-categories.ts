@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { contentGroupSlug, pinnedFirst } from './content';
+import { categorySlug, pinnedFirst } from './content';
 
 type Post = CollectionEntry<'posts'>;
 
@@ -13,10 +13,6 @@ export interface CategoryNode extends CategoryLink {
   ancestors: CategoryLink[];
   children: CategoryNode[];
   posts: Post[];
-}
-
-function categorySlug(name: string) {
-  return contentGroupSlug(name, 'category');
 }
 
 export async function getPostCategoryPath(
@@ -37,7 +33,7 @@ export async function getPostCategoryPath(
 export async function buildPostCategoryIndex(posts: readonly Post[]) {
   const nodes = new Map<string, CategoryNode>();
   const roots: CategoryNode[] = [];
-  const slugs = new Map<string, Promise<string>>();
+  const slugs = new Map<string, string>();
   function getSlug(name: string) {
     const existing = slugs.get(name);
     if (existing) return existing;
@@ -56,6 +52,11 @@ export async function buildPostCategoryIndex(posts: readonly Post[]) {
     let siblings = roots;
     for (const [index, link] of path.entries()) {
       let node = nodes.get(link.slug);
+      if (node && node.name !== link.name) {
+        throw new Error(
+          `分类「${node.name}」与「${link.name}」的路径冲突：/categories/${link.slug}/，请调整其中一个分类名称。`,
+        );
+      }
       if (!node) {
         node = { ...link, ancestors: path.slice(0, index), children: [], posts: [] };
         nodes.set(link.slug, node);

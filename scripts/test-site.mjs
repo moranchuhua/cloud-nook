@@ -55,7 +55,7 @@ writeFileSync(
   inlineFixture,
   inlineContent.replace(
     'tags: []',
-    'tags: ["标签 - SiteTest", "标签 / SiteTest?# 扩展"]\ncategory: ["分类 - SiteTest", Astro]',
+    'tags: ["另一标签 - SiteTest", "标签 / SiteTest?# 扩展"]\ncategory: ["另一分类 - SiteTest", Astro]',
   ),
 );
 writeFileSync(otherInlineFixture, inlineContent);
@@ -195,6 +195,35 @@ try {
         assert.equal(result.status, 1, `Expected category ${category} to be rejected\n${output}`);
         assert.match(output, /InvalidContentEntryDataError[\s\S]*invalid-category[\s\S]*category/);
         console.log(`✔ 文章分类校验拒绝 ${category}`);
+      }
+      for (const [kind, frontmatter, message] of [
+        ['category', 'tags: []\ncategory: "分类 - SiteTest"', /分类.*路径冲突/],
+        ['tag', 'tags: ["标签 - SiteTest"]', /标签.*路径冲突/],
+      ]) {
+        writeFileSync(
+          invalidFixture,
+          `---\ntitle: Conflicting group\ndescription: Collision fixture\ndate: 2000-01-01\n${frontmatter}\n---\n`,
+        );
+        const collision = spawnSync(
+          process.execPath,
+          [
+            'node_modules/astro/bin/astro.mjs',
+            'build',
+            '--config',
+            'scripts/astro-test.config.mjs',
+            '--outDir',
+            path.join(root, '.astro', `site-${kind}-collision`),
+          ],
+          {
+            cwd: root,
+            env: { ...process.env, POSTS_PASSWORD: 'SiteTest-Passphrase-f4237850b3f9' },
+            encoding: 'utf8',
+          },
+        );
+        if (collision.error) throw collision.error;
+        assert.equal(collision.status, 1, `${collision.stdout}\n${collision.stderr}`);
+        assert.match(`${collision.stdout}\n${collision.stderr}`, message);
+        console.log(`✔ ${kind} 转换为相同路径时构建报错，避免静默合并`);
       }
     } finally {
       unlinkSync(invalidFixture);

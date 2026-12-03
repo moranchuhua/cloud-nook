@@ -6,7 +6,36 @@ import {
   matchHeadingLinks,
   readingProgress,
 } from '../src/scripts/reading-position.ts';
-import { pinnedFirst } from '../src/utils/content.ts';
+import { categorySlug, contentGroupSlug, pinnedFirst } from '../src/utils/content.ts';
+
+test('标签使用完整可读路径，不附加哈希，并拒绝无效目录名称', () => {
+  assert.equal(contentGroupSlug('Astro', 'tag'), 'astro');
+  assert.equal(contentGroupSlug('建站', 'tag'), '建站');
+  assert.equal(contentGroupSlug(' 标签 / SiteTest?# ', 'tag'), '标签-sitetest');
+  const longName = '很长的标签名称'.repeat(8);
+  assert.equal(contentGroupSlug(longName, 'tag'), longName);
+  for (const name of ['?#/', 'CON', 'aux', 'LPT1']) {
+    assert.throws(() => contentGroupSlug(name, 'tag'), /标签.*无法生成有效路径/);
+  }
+});
+
+test('分类路径保留中文和完整名称，统一空格、标点与英文大小写', () => {
+  assert.equal(categorySlug('学习'), '学习');
+  assert.equal(
+    categorySlug('Mastering Prometheus and Grafana'),
+    'mastering-prometheus-and-grafana',
+  );
+  assert.equal(categorySlug(' 分类 / SiteTest?# '), '分类-sitetest');
+  assert.equal(categorySlug('Ａｓｔｒｏ'), 'astro');
+  const longName = '一个很长但应当完整保留的分类名称'.repeat(4);
+  assert.equal(categorySlug(longName), longName);
+});
+
+test('分类路径拒绝纯符号和 Windows 保留目录名称', () => {
+  for (const name of ['?#/', 'CON', 'aux', 'LPT1', 'COM9']) {
+    assert.throws(() => categorySlug(name), /无法生成有效路径/);
+  }
+});
 
 test('置顶文章优先且保留原发布日期，未置顶文章仍按日期倒序', () => {
   const entry = (id, date, pinned) => ({

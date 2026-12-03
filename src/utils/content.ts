@@ -43,15 +43,21 @@ export function contentPath(collection: 'posts' | 'works', entry: { id: string }
   return `/${collection}/${entry.id}/`;
 }
 
-export async function contentGroupSlug(
-  name: string,
-  fallback: 'tag' | 'category',
-): Promise<string> {
-  const readable = name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
-  const prefix = [...readable].slice(0, 32).join('').replace(/^-|-$/g, '') || fallback;
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(name));
-  const hash = Array.from(new Uint8Array(digest, 0, 8), (byte) =>
-    byte.toString(16).padStart(2, '0'),
-  ).join('');
-  return `${prefix}-${hash}`;
+export function categorySlug(name: string): string {
+  return contentGroupSlug(name, 'category');
+}
+
+export function contentGroupSlug(name: string, group: 'tag' | 'category'): string {
+  const slug = name
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-|-$/g, '');
+  // Windows 不能创建这些目录名；报错让作者调整名称，避免生成不可部署的路径。
+  if (!slug || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(slug)) {
+    throw new Error(
+      `${group === 'tag' ? '标签' : '分类'}「${name}」无法生成有效路径，请使用其他名称。`,
+    );
+  }
+  return slug;
 }

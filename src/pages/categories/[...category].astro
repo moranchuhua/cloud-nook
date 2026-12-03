@@ -39,18 +39,22 @@ const title = [...ancestors.map((category) => category.name), name].join(' / ');
         ))}
       </nav>
       <h1>{name}</h1>
-      <p>共 {posts.length} 篇文章</p>
+      <p>本分类 {posts.length} 篇文章</p>
     </header>
     {children.length > 0 && (
       <section class="post-category-children" aria-label="子分类">
         <PostCategoryList categories={children} />
       </section>
     )}
-    <div id="post-list" class="post-list" data-page-size="10">
-      {posts.map((post) => (
-        <PostRow post={post} />
-      ))}
-    </div>
-    <PostPagination />
+    {posts.length > 0 && (
+      <>
+        <div id="post-list" class="post-list" data-page-size="10">
+          {posts.map((post) => (
+            <PostRow post={post} />
+          ))}
+        </div>
+        <PostPagination />
+      </>
+    )}
   </div>
 </Layout>

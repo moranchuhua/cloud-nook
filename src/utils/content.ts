@@ -19,6 +19,32 @@ export function pinnedFirst(a: PinnableDatedEntry, b: PinnableDatedEntry): numbe
   return Number(b.data.pinned ?? false) - Number(a.data.pinned ?? false) || newestFirst(a, b);
 }
 
+interface CategoryPost extends PinnableDatedEntry {
+  data: PinnableDatedEntry['data'] & { title: string };
+}
+
+function postNumber(title: string): number | undefined {
+  const prefix = title
+    .normalize('NFKC')
+    .trim()
+    .match(/^(\d+)(?:[.、)\]]|\s)/);
+  if (!prefix) return undefined;
+  const number = Number(prefix[1]);
+  return Number.isSafeInteger(number) ? number : undefined;
+}
+
+// 分类中的系列文章按标题标号升序；无标号文章仍按置顶和发布日期排序。
+export function categoryPostOrder(a: CategoryPost, b: CategoryPost): number {
+  const aNumber = postNumber(a.data.title);
+  const bNumber = postNumber(b.data.title);
+  if (aNumber !== undefined && bNumber !== undefined) {
+    return aNumber - bNumber || pinnedFirst(a, b);
+  }
+  if (aNumber !== undefined) return -1;
+  if (bNumber !== undefined) return 1;
+  return pinnedFirst(a, b);
+}
+
 // 展示和归档分组都按北京时间计算，避免受构建机器时区影响。
 const postDateFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Shanghai',

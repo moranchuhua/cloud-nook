@@ -33,6 +33,15 @@
     white-space: nowrap;
     font-size: inherit;
   }
+  .post-category-list {
+    flex-direction: column;
+  }
+  .post-category-list a {
+    justify-content: space-between;
+  }
+  .post-category-list a > span {
+    min-width: 0;
+  }
   .post-group-heading:has(.page-sticker) {
     padding-inline-end: 90px;
   }

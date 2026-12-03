@@ -243,7 +243,7 @@ test('标签总览去重，标签页按完整标签匹配并按日期倒序列�
   assert.doesNotMatch(overview, /<a href="\/tags\/[^"/]+\/">\s*<span>\s*<\/span>/);
 });
 
-test('多级文章分类保留一级地址，跨目录汇总，且区分同名子分类', (context) => {
+test('分类逐层展示直属子分类和文章，入口统计整个分支并区分同名子分类', (context) => {
   const encrypted = process.env.SITE_TEST_ENCRYPTED_POST;
   const pinned = process.env.SITE_TEST_PINNED_POST;
   if (!encrypted || !pinned) return context.skip('需要通过 npm run test:site 生成分类样例');
@@ -299,36 +299,11 @@ test('多级文章分类保留一级地址，跨目录汇总，且区分同名�
   }
   assert.deepEqual(categoryLinks(htmlAt(deep)), []);
 
-  const tree = overview.match(
-    /<nav[^>]+aria-label="文章分类树"[^>]+tabindex="0">([\s\S]*?)<\/nav>/,
-  )?.[1];
-  assert.ok(tree, 'Category overview contains a keyboard-focusable tree');
-  const ancestry = [];
-  const nodes = new Map();
-  for (const [token, href, , count] of tree.matchAll(
-    /<li>|<\/li>|<a href="(\/categories\/[^" ]+\/)">\s*<span>(.*?)<\/span>\s*<small>(\d+) 篇文章<\/small>/g,
-  )) {
-    if (token === '<li>') ancestry.push(undefined);
-    else if (token === '</li>') ancestry.pop();
-    else {
-      const parent = ancestry.at(-2);
-      assert.equal(parent ?? '/categories/', href.replace(/[^/]+\/$/, ''), href);
-      assert.ok(!nodes.has(href), `Duplicate tree node: ${href}`);
-      nodes.set(href, [parent, Number(count)]);
-      ancestry[ancestry.length - 1] = href;
-    }
+  assert.match(overview, /<nav[^>]+aria-label="一级分类">/);
+  for (const [, href] of categoryLinks(overview)) {
+    assert.match(href, /^\/categories\/[^/]+\/$/, '总览仅显示一级分类');
   }
-  assert.deepEqual(
-    [...nodes].filter(([href]) => href.startsWith(root)),
-    [
-      [root, [undefined, 5]],
-      [astro, [root, 2]],
-      [topic, [astro, 2]],
-      [deep, [topic, 1]],
-      [web, [root, 1]],
-    ],
-  );
-  assert.deepEqual(nodes.get(otherAstro), [otherRoot, 1]);
+  assert.doesNotMatch(overview, /post-category-tree/);
 
   const shared = `/posts/${encrypted}/shared/`;
   const inline = `/posts/${encrypted}/inline/`;
@@ -336,9 +311,11 @@ test('多级文章分类保留一级地址，跨目录汇总，且区分同名�
   const older = `/posts/${pinned}/pinned/`;
   const unpinned = `/posts/${pinned}/unpinned-tag/`;
   for (const [href, expectedPosts] of [
-    [root, [newer, older, shared, `/posts/${encrypted}/earlier/`, unpinned]],
-    [astro, [newer, older]],
-    [topic, [newer, older]],
+    [root, [shared, unpinned]],
+    [otherRoot, []],
+    [astro, []],
+    [web, [`/posts/${encrypted}/earlier/`]],
+    [topic, [older]],
     [deep, [newer]],
     [otherAstro, [inline]],
   ]) {
@@ -351,6 +328,12 @@ test('多级文章分类保留一级地址，跨目录汇总，且区分同名�
       [...html.matchAll(/<a class="post-row" href="([^"]+)"/g)].map((match) => match[1]),
       expectedPosts,
     );
+    assert.ok(html.includes(`<p>本分类 ${expectedPosts.length} 篇文章</p>`));
+    if (!expectedPosts.length) {
+      assert.doesNotMatch(html, /id="post-list"|id="post-pagination"|暂无文章/);
+    } else {
+      assert.match(html, /id="post-list"/);
+    }
   }
   const categoryHrefs = (html) =>
     [...html.matchAll(/href="(\/categories\/[^" ]*)"/g)].map(([, href]) => href);

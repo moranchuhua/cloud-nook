@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { categorySlug, pinnedFirst } from './content';
+import { categoryPostOrder, categorySlug, pinnedFirst } from './content';
 
 type Post = CollectionEntry<'posts'>;
 
@@ -13,6 +13,7 @@ export interface CategoryNode extends CategoryLink {
   ancestors: CategoryLink[];
   children: CategoryNode[];
   posts: Post[];
+  totalPostCount: number;
 }
 
 export async function getPostCategoryPath(
@@ -58,17 +59,27 @@ export async function buildPostCategoryIndex(posts: readonly Post[]) {
         );
       }
       if (!node) {
-        node = { ...link, ancestors: path.slice(0, index), children: [], posts: [] };
+        node = {
+          ...link,
+          ancestors: path.slice(0, index),
+          children: [],
+          posts: [],
+          totalPostCount: 0,
+        };
         nodes.set(link.slug, node);
         siblings.push(node);
       }
-      node.posts.push(post);
+      node.totalPostCount++;
+      if (index === path.length - 1) node.posts.push(post);
       siblings = node.children;
     }
   }
 
   const byName = (a: CategoryNode, b: CategoryNode) => a.name.localeCompare(b.name, 'zh-CN');
   const categories = [...nodes.values()];
-  for (const { children } of categories) children.sort(byName);
+  for (const { children, posts } of categories) {
+    children.sort(byName);
+    posts.sort(categoryPostOrder);
+  }
   return { roots: roots.sort(byName), categories };
 }

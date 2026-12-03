@@ -1,9 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import PostCategoryTree from '../../components/PostCategoryTree.astro';
+import PostCategoryList from '../../components/PostCategoryList.astro';
 import Layout from '../../layouts/Layout.astro';
 import '../../styles/post-groups.css';
-import '../../styles/post-category-tree.css';
 import { buildPostCategoryIndex } from '../../utils/post-categories';
 
 const { roots } = await buildPostCategoryIndex(await getCollection('posts'));
@@ -20,8 +19,8 @@ const description = '按分类浏览技术教程、创作记录和生活随笔�
       </span>
     </header>
     {roots.length ? (
-      <nav class="post-category-tree-scroll" aria-label="文章分类树" tabindex="0">
-        <PostCategoryTree categories={roots} />
+      <nav aria-label="一级分类">
+        <PostCategoryList categories={roots} />
       </nav>
     ) : (
       <p class="empty-state">暂无文章分类</p>

@@ -3,18 +3,18 @@ import { sitePath } from '../utils/site-path';
 import '../styles/post-groups.css';
 
 interface Props {
-  categories: readonly { name: string; href: string; posts: readonly unknown[] }[];
+  categories: readonly { name: string; href: string; totalPostCount: number }[];
 }
 
 const { categories } = Astro.props;
 ---
 
-<ul class="post-group-list" role="list">
-  {categories.map(({ name, href, posts }) => (
+<ul class="post-group-list post-category-list" role="list">
+  {categories.map(({ name, href, totalPostCount }) => (
     <li>
       <a href={sitePath(href)}>
         <span>{name}</span>
-        <small>{posts.length} 篇文章</small>
+        <small>{totalPostCount} 篇文章</small>
       </a>
     </li>
   ))}

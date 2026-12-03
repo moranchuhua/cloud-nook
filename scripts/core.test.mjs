@@ -6,7 +6,57 @@ import {
   matchHeadingLinks,
   readingProgress,
 } from '../src/scripts/reading-position.ts';
-import { categorySlug, contentGroupSlug, pinnedFirst } from '../src/utils/content.ts';
+import {
+  categoryPostOrder,
+  categorySlug,
+  contentGroupSlug,
+  pinnedFirst,
+} from '../src/utils/content.ts';
+
+test('分类文章按标题数字标号升序排列，跨越 9 和 10 且不受日期和置顶干扰', () => {
+  const posts = [12, 2, 10, 1, 11, 9, 3, 8, 5, 7, 6, 4].map((number) => ({
+    data: {
+      title: `${number}. 章节`,
+      date: new Date(2026, 0, number),
+      pinned: number === 12,
+    },
+  }));
+  assert.deepEqual(
+    posts.sort(categoryPostOrder).map(({ data }) => data.title),
+    Array.from({ length: 12 }, (_, index) => `${index + 1}. 章节`),
+  );
+});
+
+test('分类标号支持全角和常见分隔符，无标号文章保留置顶及日期倒序', () => {
+  const entry = (title, date = '2026-01-01', pinned = false) => ({
+    data: { title, date: new Date(date), pinned },
+  });
+  const posts = [
+    entry('普通旧文'),
+    entry('2026年度回顾', '2026-12-01'),
+    entry('置顶文章', '2020-01-01', true),
+    entry('１２．全角标号'),
+    entry('3、章节'),
+    entry('  01. 第一章'),
+    entry('2) 章节'),
+    entry('4 章节'),
+    entry('普通新文', '2026-02-01'),
+  ];
+  assert.deepEqual(
+    posts.sort(categoryPostOrder).map(({ data }) => data.title),
+    [
+      '  01. 第一章',
+      '2) 章节',
+      '3、章节',
+      '4 章节',
+      '１２．全角标号',
+      '置顶文章',
+      '2026年度回顾',
+      '普通新文',
+      '普通旧文',
+    ],
+  );
+});
 
 test('标签使用完整可读路径，不附加哈希，并拒绝无效目录名称', () => {
   assert.equal(contentGroupSlug('Astro', 'tag'), 'astro');

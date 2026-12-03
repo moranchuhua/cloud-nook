@@ -67,6 +67,15 @@ export function initializeSearch({ on, signal }: PageContext) {
   }));
   const label = document.getElementById('search-count');
   const empty = document.getElementById('search-empty');
+  const list = document.getElementById('post-list');
+  const pagination = document.getElementById('post-pagination');
+  const previous = document.querySelector<HTMLButtonElement>('#post-page-prev');
+  const next = document.querySelector<HTMLButtonElement>('#post-page-next');
+  const pageStatus = document.getElementById('post-page-status');
+  const configuredSize = Number(list?.dataset.pageSize);
+  const pageSize =
+    Number.isSafeInteger(configuredSize) && configuredSize > 0 ? configuredSize : Infinity;
+  let currentPage = 1;
   const indexUrl = rows.some(({ id }) => id !== undefined) ? input.dataset.searchIndex : undefined;
   let index: Map<string, string> | undefined;
   let loading = false;
@@ -74,15 +83,26 @@ export function initializeSearch({ on, signal }: PageContext) {
 
   const update = () => {
     const query = normalizeSearchText(input.value);
-    let count = 0;
     let changed = false;
-
-    rows.forEach(({ element, id, text }) => {
-      const matches = text.includes(query) || (id !== undefined && index?.get(id)?.includes(query));
-      const hidden = !matches;
+    const matches = rows.filter(
+      ({ id, text }) =>
+        text.includes(query) || (id !== undefined && index?.get(id)?.includes(query)),
+    );
+    const count = matches.length;
+    const pageCount = Math.max(1, Math.ceil(count / pageSize));
+    currentPage = Math.max(1, Math.min(currentPage, pageCount));
+    const start = currentPage === 1 ? 0 : (currentPage - 1) * pageSize;
+    const visible = new Set(matches.slice(start, start + pageSize));
+    rows.forEach((row) => {
+      const { element } = row;
+      const hidden = !visible.has(row);
       if (setHidden(element, hidden)) changed = true;
-      if (!hidden) count++;
     });
+
+    if (pagination) setHidden(pagination, pageCount <= 1);
+    if (previous) previous.disabled = currentPage === 1;
+    if (next) next.disabled = currentPage === pageCount;
+    if (pageStatus) pageStatus.textContent = `第 ${currentPage} / ${pageCount} 页`;
 
     const pending = Boolean(query && loading);
     let message = `${query ? '找到' : '共'} ${count} 篇文章`;
@@ -105,6 +125,7 @@ export function initializeSearch({ on, signal }: PageContext) {
   }
 
   const search = () => {
+    currentPage = 1;
     if (indexUrl && input.value.trim() && !index && !loading) {
       loading = true;
       failed = false;
@@ -113,6 +134,13 @@ export function initializeSearch({ on, signal }: PageContext) {
     update();
   };
 
+  const changePage = (step: number) => {
+    currentPage += step;
+    update();
+    list?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  if (previous) on(previous, 'click', () => changePage(-1));
+  if (next) on(next, 'click', () => changePage(1));
   on(input, 'input', search);
   search();
 }

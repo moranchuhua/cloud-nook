@@ -34,11 +34,20 @@ const posts = (await getCollection('posts')).sort(pinnedFirst);
     <p class="result-count" aria-live="polite" id="search-count">
       共 {posts.length} 篇文章
     </p>
-    <div class="post-list" style="margin-top:16px">
+    <div id="post-list" class="post-list" data-page-size="10" style="margin-top:16px">
       {posts.map((post) => (
         <PostRow post={post} searchBody />
       ))}
     </div>
+    <nav id="post-pagination" class="post-pagination" aria-label="文章分页" hidden>
+      <button id="post-page-prev" type="button" aria-controls="post-list">
+        上一页
+      </button>
+      <span id="post-page-status" role="status"></span>
+      <button id="post-page-next" type="button" aria-controls="post-list">
+        下一页
+      </button>
+    </nav>
     <p id="search-empty" class="empty-state" hidden={posts.length > 0}>
       {posts.length === 0 ? '暂无文章。' : '没有找到符合条件的文章，试试更换关键词。'}
     </p>

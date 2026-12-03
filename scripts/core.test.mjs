@@ -172,6 +172,78 @@ test('搜索保留匹配与空状态，结果相同的关键词不会通知布�
   assert.equal(page.changes(), 3);
 });
 
+test('文章每页显示十篇，搜索跨页匹配并回到首页，末页和空结果正确处理', (t) => {
+  const input = Object.assign(new EventTarget(), { value: '' });
+  const rows = Array.from({ length: 23 }, (_, index) => ({
+    hidden: false,
+    dataset: { search: `${index < 12 ? '笔记' : '随笔'} ${index}` },
+  }));
+  const previous = Object.assign(new EventTarget(), { disabled: false });
+  const next = Object.assign(new EventTarget(), { disabled: false });
+  const pagination = { hidden: true };
+  const status = { textContent: '' };
+  const count = { textContent: '' };
+  const empty = { hidden: true };
+  const page = mockListDocument(
+    t,
+    {
+      '#post-search': [input],
+      '[data-search]': rows,
+      '#post-page-prev': [previous],
+      '#post-page-next': [next],
+    },
+    {
+      'post-list': { dataset: { pageSize: '10' }, scrollIntoView() {} },
+      'post-pagination': pagination,
+      'post-page-status': status,
+      'search-count': count,
+      'search-empty': empty,
+    },
+  );
+  const visible = () => rows.flatMap((row, index) => (row.hidden ? [] : [index]));
+  const search = (value) => {
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+  initializeSearch(page);
+  assert.deepEqual(
+    visible(),
+    Array.from({ length: 10 }, (_, index) => index),
+  );
+  assert.equal(previous.disabled, true);
+  assert.equal(pagination.hidden, false);
+  assert.equal(status.textContent, '第 1 / 3 页');
+  next.dispatchEvent(new Event('click'));
+  assert.deepEqual(
+    visible(),
+    Array.from({ length: 10 }, (_, index) => index + 10),
+  );
+  next.dispatchEvent(new Event('click'));
+  assert.deepEqual(visible(), [20, 21, 22]);
+  assert.equal(next.disabled, true);
+  previous.dispatchEvent(new Event('click'));
+  assert.equal(status.textContent, '第 2 / 3 页');
+  search('随笔');
+  assert.equal(status.textContent, '第 1 / 2 页');
+  assert.equal(count.textContent, '找到 11 篇文章');
+  assert.deepEqual(
+    visible(),
+    Array.from({ length: 10 }, (_, index) => index + 12),
+  );
+  next.dispatchEvent(new Event('click'));
+  assert.deepEqual(visible(), [22]);
+  search('没有结果');
+  assert.deepEqual(visible(), []);
+  assert.equal(empty.hidden, false);
+  assert.equal(pagination.hidden, true);
+  search('笔记 0');
+  assert.deepEqual(visible(), [0]);
+  assert.equal(pagination.hidden, true);
+  search('');
+  assert.equal(status.textContent, '第 1 / 3 页');
+  assert.equal(visible().length, 10);
+});
+
 test('首次输入时才加载正文索引，并使用最新关键词搜索', async (t) => {
   const input = Object.assign(new EventTarget(), {
     value: '',

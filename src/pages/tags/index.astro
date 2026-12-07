@@ -6,6 +6,8 @@ import '../../styles/post-groups.css';
 import { buildPostTagIndex } from '../../utils/post-tags';
 
 const tags = await buildPostTagIndex(await getCollection('posts'));
+// 篇数相同的标签沿用索引中的名称顺序。
+tags.sort((a, b) => b.posts.length - a.posts.length);
 const description = '按标签查找相同主题的文章。';
 ---
 

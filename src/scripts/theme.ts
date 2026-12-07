@@ -1,4 +1,4 @@
-import { daylight } from '../config/site';
+import { defaultTheme } from '../config/site';
 import type { PageContext } from './lifecycle';
 
 type Theme = 'light' | 'dark';
@@ -9,8 +9,7 @@ try {
 } catch {}
 
 export function resolveTheme(): Theme {
-  const hour = new Date().getHours();
-  return manualTheme ?? (hour >= daylight.startHour && hour < daylight.endHour ? 'light' : 'dark');
+  return manualTheme ?? defaultTheme;
 }
 
 export function initializeTheme({ on }: PageContext) {

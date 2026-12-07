@@ -134,6 +134,8 @@ password: '替换为这篇文章的独立密码'
 
 `public/images/` 中的压缩图片使用不带哈希后缀的文件名，例如 `background.webp` 和 `journal-decoration.webp`。为 `/images/` 下的图片成功响应设置 `Cache-Control: public, no-cache`，使浏览器在使用缓存前验证图片是否更新。使用子路径部署时，在托管平台的匹配路径前加上 `base`，例如 `/blog/images/`。Docker 镜像中的 Nginx 已为根路径部署配置此响应头。
 
+站点默认使用夜间深色主题，访客可通过导航栏切换主题，浏览器会记住选择。
+
 更新网页背景时，从 [JPEG 源图](src/assets/background.jpg)导出 1500 × 1059、质量 75 的 WebP，保存为 `public/images/background.webp`。网页背景和默认社交分享图共用这张 WebP，源图保存在仓库中。
 
 ### Docker

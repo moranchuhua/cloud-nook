@@ -1,5 +1,5 @@
 ---
-import { daylight, profile } from '../config/site';
+import { defaultTheme, profile } from '../config/site';
 import { sitePath } from '../utils/site-path';
 import '../styles/cursor-trail.css';
 import '../styles/layout.css';
@@ -34,13 +34,13 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme={defaultTheme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" as="image" type="image/webp" href={backgroundPath} />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f7faff" />
+    <meta name="theme-color" content="#151d30" />
     <title>{pageTitle}</title>
     <link rel="icon" type="image/svg+xml" href={sitePath('/favicon.svg')} />
     {canonical && <link rel="canonical" href={canonical} />}
@@ -50,20 +50,15 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
     <meta property="og:locale" content="zh_CN" />
     {canonical && <meta property="og:url" content={canonical.href} />}
     {Astro.site && <meta property="og:image" content={new URL(backgroundPath, Astro.site).href} />}
-    <script is:inline define:vars={{ daylight }}>
-      // 首次绘制前恢复主题，避免深色模式短暂闪白；交互状态由 theme.ts 同步。
+    <script is:inline>
+      // 首次绘制前恢复访客手动选择的主题。
       (() => {
-        let theme;
         try {
-          theme = localStorage.getItem('cloud-theme');
+          const theme = localStorage.getItem('cloud-theme');
+          if (theme === 'dark' || theme === 'light') {
+            document.documentElement.dataset.theme = theme;
+          }
         } catch {}
-        const hour = new Date().getHours();
-        document.documentElement.dataset.theme =
-          theme === 'dark' || theme === 'light'
-            ? theme
-            : hour >= daylight.startHour && hour < daylight.endHour
-              ? 'light'
-              : 'dark';
       })();
     </script>
     <ClientRouter />

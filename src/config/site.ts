@@ -20,4 +20,4 @@ export const effects = {
   tilt: 3,
 };
 
-export const daylight = { startHour: 7, endHour: 19 };
+export const defaultTheme = 'dark';

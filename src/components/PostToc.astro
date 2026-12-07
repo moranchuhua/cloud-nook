@@ -8,12 +8,17 @@ const { headings } = Astro.props;
 ---
 
 {headings.length > 0 && (
-  <aside class="toc" aria-label="文章目录">
-    <h2>目录</h2>
-    {headings.map(({ slug, depth, text }) => (
-      <a href={`#${encodeURIComponent(slug)}`} class:list={{ 'toc-sub': depth === 3 }}>
-        {text}
-      </a>
-    ))}
-  </aside>
+  <nav class="toc post-toc" aria-label="文章目录">
+    <details>
+      <summary>文章目录</summary>
+      <h2 class="post-toc-heading">目录</h2>
+      <div class="toc-links">
+        {headings.map(({ slug, depth, text }) => (
+          <a href={`#${encodeURIComponent(slug)}`} class:list={{ 'toc-sub': depth === 3 }}>
+            {text}
+          </a>
+        ))}
+      </div>
+    </details>
+  </nav>
 )}

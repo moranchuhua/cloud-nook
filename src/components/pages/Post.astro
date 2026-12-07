@@ -69,6 +69,7 @@ const payload = post.data.encrypted
       </header>
     </div>
     <div class="article-layout">
+      {!payload && <PostToc headings={tocHeadings} />}
       <div>
         {payload && (
           <form class="article-unlock" data-post-unlock method="post">
@@ -102,7 +103,6 @@ const payload = post.data.encrypted
           )}
         </nav>
       </div>
-      {!payload && <PostToc headings={tocHeadings} />}
     </div>
   </article>
   <dialog id="image-preview" class="image-preview" aria-label="图片预览">

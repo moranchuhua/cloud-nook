@@ -83,7 +83,7 @@ export function initializePostUnlock({ on, signal }: PageContext, onUnlock: () =
   const reveal = (content: { body: string; toc: string }, manual: boolean) => {
     if (signal.aborted) return;
     article.innerHTML = content.body;
-    layout.insertAdjacentHTML('beforeend', content.toc);
+    layout.insertAdjacentHTML('afterbegin', content.toc);
     article.hidden = false;
     form.remove();
     onUnlock();

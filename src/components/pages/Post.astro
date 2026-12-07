@@ -53,7 +53,7 @@ const payload = post.data.encrypted
           </>
         ))}
         <span>/</span>
-        <span>正在阅读</span>
+        <span aria-current="page">{post.data.title}</span>
       </div>
       <header class="article-head">
         <h1>{post.data.title}</h1>

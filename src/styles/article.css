@@ -124,7 +124,15 @@
     display: none;
   }
   .post-toc .post-toc-back {
-    display: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    border-radius: 0;
+  }
+  .post-toc:has(details) .post-toc-back {
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--line);
   }
   .post-toc summary {
     cursor: pointer;
@@ -163,27 +171,6 @@
     transform-origin: left center;
     pointer-events: none;
   }
-  .article-back {
-    position: fixed;
-    inset-inline-start: max(24px, env(safe-area-inset-left));
-    bottom: calc(24px + env(safe-area-inset-bottom));
-    z-index: 21;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 8px 16px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--ink);
-    box-shadow: var(--shadow);
-    font-size: var(--font-control);
-  }
-  .article-back:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
   .article-nav {
     display: flex;
     justify-content: space-between;
@@ -210,18 +197,6 @@
 }
 @layer responsive {
   @media (width > 760px) {
-    .page-shell:has(.post-toc) + .article-back {
-      display: none;
-    }
-    .post-toc .post-toc-back {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--line);
-      border-radius: 0;
-    }
     .post-toc-heading {
       display: block;
     }
@@ -245,11 +220,6 @@
     }
   }
   @media (max-width: 760px) {
-    .article-back {
-      inset-inline-start: max(16px, env(safe-area-inset-left));
-      bottom: calc(16px + env(safe-area-inset-bottom));
-      padding-inline: 12px;
-    }
     .article-top {
       padding-top: 26px;
     }
@@ -279,8 +249,28 @@
       padding-block: 3px;
     }
     .post-toc {
-      grid-column: 1;
-      padding: 0;
+      /* 不生成短小的包裹盒，让返回条的粘性范围覆盖整篇正文。 */
+      display: contents;
+    }
+    .article-layout:has(> .post-toc) {
+      display: block;
+    }
+    .post-toc .post-toc-back {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 21;
+      margin-bottom: 16px;
+      padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .post-toc details {
+      margin-bottom: 25px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
     }
     .post-toc summary {
       padding: 12px 20px;

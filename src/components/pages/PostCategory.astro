@@ -1,0 +1,63 @@
+---
+import { sitePath } from '../../utils/site-path';
+import type { CategoryNode } from '../../utils/post-categories';
+import PostCategoryList from '../PostCategoryList.astro';
+import PostRow from '../PostRow.astro';
+import PostPagination from '../PostPagination.astro';
+import PostToc from '../PostToc.astro';
+import Layout from '../../layouts/Layout.astro';
+import '../../styles/post-groups.css';
+import '../../styles/article.css';
+
+type Props = Pick<CategoryNode, 'name' | 'ancestors' | 'children' | 'posts'>;
+const { name, ancestors, children, posts } = Astro.props;
+const title = [...ancestors.map((category) => category.name), name].join(' / ');
+const parent = ancestors.at(-1);
+---
+
+<Layout title={title} description={`浏览「${title}」分类下的文章。`}>
+  <div class="container page-shell list-page">
+    <header class="page-header post-group-heading">
+      <nav class="post-category-path" aria-label="上级分类">
+        <a class="text-link" href={sitePath('/categories/')}>
+          全部分类
+        </a>
+        {ancestors.map(({ name, href }) => (
+          <>
+            <span aria-hidden="true">/</span>
+            <a class="text-link" href={sitePath(href)}>
+              {name}
+            </a>
+          </>
+        ))}
+      </nav>
+      <h1>{name}</h1>
+      <p>本分类 {posts.length} 篇文章</p>
+    </header>
+    <div class="article-layout">
+      <PostToc
+        headings={[]}
+        parentHref={sitePath(parent?.href ?? '/categories/')}
+        parentName={parent?.name ?? '全部分类'}
+        navigationLabel="分类返回导航"
+      />
+      <div>
+        {children.length > 0 && (
+          <section class="post-category-children" aria-label="子分类">
+            <PostCategoryList categories={children} />
+          </section>
+        )}
+        {posts.length > 0 && (
+          <>
+            <div id="post-list" class="post-list" data-page-size="10">
+              {posts.map((post) => (
+                <PostRow post={post} />
+              ))}
+            </div>
+            <PostPagination />
+          </>
+        )}
+      </div>
+    </div>
+  </div>
+</Layout>

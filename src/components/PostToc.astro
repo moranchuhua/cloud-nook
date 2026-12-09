@@ -5,12 +5,16 @@ interface Props {
   headings: MarkdownHeading[];
   parentHref?: string;
   parentName?: string;
+  navigationLabel?: string;
 }
-const { headings, parentHref, parentName } = Astro.props;
+const { headings, parentHref, parentName, navigationLabel } = Astro.props;
 ---
 
-{headings.length > 0 && (
-  <nav class="toc post-toc" aria-label="文章目录">
+{(parentHref || headings.length > 0) && (
+  <nav
+    class="toc post-toc"
+    aria-label={navigationLabel ?? (headings.length > 0 ? '文章目录与返回导航' : '文章返回导航')}
+  >
     {parentHref && (
       <a
         class="post-toc-back"
@@ -20,16 +24,18 @@ const { headings, parentHref, parentName } = Astro.props;
         <span aria-hidden="true">←</span> 返回上一级
       </a>
     )}
-    <details>
-      <summary>文章目录</summary>
-      <h2 class="post-toc-heading">目录</h2>
-      <div class="toc-links">
-        {headings.map(({ slug, depth, text }) => (
-          <a href={`#${encodeURIComponent(slug)}`} class:list={{ 'toc-sub': depth === 3 }}>
-            {text}
-          </a>
-        ))}
-      </div>
-    </details>
+    {headings.length > 0 && (
+      <details>
+        <summary>文章目录</summary>
+        <h2 class="post-toc-heading">目录</h2>
+        <div class="toc-links">
+          {headings.map(({ slug, depth, text }) => (
+            <a href={`#${encodeURIComponent(slug)}`} class:list={{ 'toc-sub': depth === 3 }}>
+              {text}
+            </a>
+          ))}
+        </div>
+      </details>
+    )}
   </nav>
 )}

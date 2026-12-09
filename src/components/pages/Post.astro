@@ -72,9 +72,11 @@ const payload = post.data.encrypted
       </header>
     </div>
     <div class="article-layout">
-      {!payload && (
-        <PostToc headings={tocHeadings} parentHref={parentHref} parentName={parentName} />
-      )}
+      <PostToc
+        headings={payload ? [] : tocHeadings}
+        parentHref={parentHref}
+        parentName={parentName}
+      />
       <div>
         {payload && (
           <form class="article-unlock" data-post-unlock method="post">
@@ -110,10 +112,6 @@ const payload = post.data.encrypted
       </div>
     </div>
   </article>
-  <a class="article-back" href={parentHref} aria-label={`返回上一级：${parentName}`}>
-    <span aria-hidden="true">←</span>
-    返回上一级
-  </a>
   <dialog id="image-preview" class="image-preview" aria-label="图片预览">
     <div>
       <button type="button" autofocus>

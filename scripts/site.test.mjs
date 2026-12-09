@@ -504,6 +504,48 @@ test('搜索索引收录公开 Markdown 和 MDX 的渲染正文，排除加密�
   assert.ok(!list.html.includes('正文锚点'));
 });
 
+test('分类返回直属父分类，一级分类返回全部分类，链接兼容部署前缀', () => {
+  const categories = pages.filter(
+    ({ route }) => route.startsWith('/categories/') && route !== '/categories/',
+  );
+  assert.ok(categories.length > 0);
+  const base = process.env.SITE_TEST_EXPECT_BASE || '';
+  for (const { route, html } of categories) {
+    const navigation = html.match(/<nav\b[^>]*aria-label="分类返回导航"[^>]*>([\s\S]*?)<\/nav>/);
+    assert.ok(navigation, route);
+    const links = [...navigation[1].matchAll(/<a\b[^>]*>/g)];
+    assert.equal(links.length, 1, route);
+    const { href } = attributes(links[0][0]);
+    const segments = route.split('/').filter(Boolean).slice(0, -1);
+    const parent = `/${segments.map(encodeURIComponent).join('/')}/`;
+    assert.equal(href, `${base}${parent}`, route);
+    assert.ok(routeExists(parent), `${route} → ${href}`);
+    assert.doesNotMatch(navigation[1], /<details\b|post-toc-heading/);
+  }
+});
+
+test('文章无目录或尚未解锁时仍有唯一的返回导航，不显示空目录', () => {
+  const posts = pages.filter(({ route }) => route.startsWith('/posts/') && route !== '/posts/');
+  assert.ok(posts.length > 0);
+  for (const { route, html } of posts) {
+    const navigation = html.match(/<nav\b[^>]*class="toc post-toc"[^>]*>[\s\S]*?<\/nav>/g);
+    assert.equal(navigation?.length, 1, route);
+    const markup = navigation[0];
+    assert.equal([...markup.matchAll(/class="post-toc-back"/g)].length, 1, route);
+    const link = markup.match(/<a\b[^>]*class="post-toc-back"[^>]*>/)?.[0];
+    assert.ok(link, route);
+    const { href } = attributes(link);
+    const base = process.env.SITE_TEST_EXPECT_BASE || '';
+    assert.ok(href.startsWith(`${base}/`), `${route} → ${href}`);
+    assert.ok(routeExists(href.slice(base.length)), `${route} → ${href}`);
+    assert.doesNotMatch(html, /class="article-back"/);
+    if (html.includes('data-post-unlock') || !/<h[23]\b[^>]*id=/.test(html)) {
+      assert.match(markup, /aria-label="文章返回导航"/);
+      assert.doesNotMatch(markup, /<details\b|post-toc-heading/);
+    }
+  }
+});
+
 test('受保护的正文、目录和密码不出现在发布文件中，正确密码可解密', (context) => {
   const fixture = process.env.SITE_TEST_ENCRYPTED_POST;
   if (!fixture) return context.skip('需要通过 npm run test:site 生成加密样例');
@@ -560,6 +602,7 @@ test('受保护的正文、目录和密码不出现在发布文件中，正确�
       );
     }
     assert.match(decrypted.toc, /<a href="#privateheadingsitetest">PrivateHeadingSiteTest<\/a>/);
+    assert.equal([...decrypted.toc.matchAll(/class="post-toc-back"/g)].length, 1);
   }
   assert.equal(sharedSalts.size, 1);
   assert.equal(new Set([...sharedSalts, ...inlineSalts]).size, 3);

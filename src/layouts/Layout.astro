@@ -34,7 +34,7 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-theme={defaultTheme}>
+<html lang="zh-CN" data-theme={defaultTheme} data-background="shown">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -51,12 +51,18 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
     {canonical && <meta property="og:url" content={canonical.href} />}
     {Astro.site && <meta property="og:image" content={new URL(backgroundPath, Astro.site).href} />}
     <script is:inline>
-      // 首次绘制前恢复访客手动选择的主题。
+      // 首次绘制前恢复访客手动选择的主题和背景，避免闪现默认状态。
       (() => {
         try {
           const theme = localStorage.getItem('cloud-theme');
           if (theme === 'dark' || theme === 'light') {
             document.documentElement.dataset.theme = theme;
+          }
+        } catch {}
+        try {
+          const background = localStorage.getItem('cloud-background');
+          if (background === 'shown' || background === 'hidden') {
+            document.documentElement.dataset.background = background;
           }
         } catch {}
       })();
@@ -89,6 +95,20 @@ const canonical = Astro.site ? new URL(canonicalPath, Astro.site) : undefined;
           })}
         </nav>
         <div class="header-actions">
+          <button
+            class="background-toggle"
+            aria-label="关闭背景图片"
+            title="关闭背景图片"
+            aria-pressed="true"
+            type="button"
+          >
+            <span class="background-shown-icon">
+              <Icon name="image" />
+            </span>
+            <span class="background-hidden-icon">
+              <Icon name="image-off" />
+            </span>
+          </button>
           <button class="theme-toggle" aria-label="切换昼夜主题" title="切换昼夜主题" type="button">
             <span class="day-icon">
               <Icon name="sun" />

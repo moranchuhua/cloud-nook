@@ -88,6 +88,9 @@
     background: var(--site-background-image) center / cover no-repeat;
     opacity: var(--site-background-opacity);
   }
+  :root[data-background='hidden'] body::before {
+    display: none;
+  }
   a {
     color: inherit;
     text-decoration: none;

@@ -1,3 +1,4 @@
+import { initializeBackground, resolveBackground } from './background';
 import { initializeCursorTrail } from './cursor-trail';
 import { initializeDialog } from './dialog';
 import { initializeFilters, initializeSearch } from './filters';
@@ -56,6 +57,7 @@ document.addEventListener('astro:page-load', () => {
   disposePage = dispose;
 
   initializeTheme(page);
+  initializeBackground(page);
   initializeDialog(page);
   initializeFilters(page);
   initializeSearch(page);
@@ -82,4 +84,5 @@ document.addEventListener('astro:before-swap', (event) => {
   disposePage?.();
   disposePage = undefined;
   event.newDocument.documentElement.dataset.theme = resolveTheme();
+  event.newDocument.documentElement.dataset.background = resolveBackground();
 });

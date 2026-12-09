@@ -21,10 +21,13 @@
     flex-shrink: 0;
   }
   .site-header {
-    height: 88px;
+    height: var(--site-header-offset);
+    padding-top: env(safe-area-inset-top, 0px);
     border-bottom: 1px solid var(--line);
-    position: relative;
-    z-index: 20;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
   }
   .nav-wrap {
     height: 100%;
@@ -167,9 +170,6 @@
     }
     .brand > span:last-child {
       min-width: 0;
-    }
-    .site-header {
-      height: 109px;
     }
     .nav-wrap {
       width: calc(100% - 36px);

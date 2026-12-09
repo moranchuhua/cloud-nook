@@ -58,7 +58,4 @@
     opacity: 0.45;
     cursor: default;
   }
-  #post-list {
-    scroll-margin-top: 100px;
-  }
 }

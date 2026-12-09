@@ -92,7 +92,7 @@
   .toc {
     align-self: start;
     position: sticky;
-    top: 35px;
+    top: calc(var(--site-header-offset) + 24px);
     border-left: 1px solid var(--line);
     padding-left: 22px;
     font-size: var(--font-control);
@@ -204,7 +204,7 @@
       display: none;
     }
     .post-toc .toc-links {
-      max-height: calc(100dvh - 170px);
+      max-height: calc(100dvh - var(--site-header-offset) - 170px);
       overflow-y: auto;
     }
     .post-toc .toc-links a:focus-visible {
@@ -257,7 +257,7 @@
     }
     .post-toc .post-toc-back {
       position: sticky;
-      top: env(safe-area-inset-top, 0px);
+      top: var(--site-header-offset);
       z-index: 21;
       margin-bottom: 16px;
       padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));

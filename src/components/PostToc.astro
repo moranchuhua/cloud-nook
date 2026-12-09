@@ -3,12 +3,23 @@ import type { MarkdownHeading } from 'astro';
 
 interface Props {
   headings: MarkdownHeading[];
+  parentHref?: string;
+  parentName?: string;
 }
-const { headings } = Astro.props;
+const { headings, parentHref, parentName } = Astro.props;
 ---
 
 {headings.length > 0 && (
   <nav class="toc post-toc" aria-label="文章目录">
+    {parentHref && (
+      <a
+        class="post-toc-back"
+        href={parentHref}
+        aria-label={`返回上一级：${parentName ?? '文章列表'}`}
+      >
+        <span aria-hidden="true">←</span> 返回上一级
+      </a>
+    )}
     <details>
       <summary>文章目录</summary>
       <h2 class="post-toc-heading">目录</h2>

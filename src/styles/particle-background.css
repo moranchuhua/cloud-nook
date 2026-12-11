@@ -17,6 +17,25 @@
     width: 100%;
     height: 100%;
   }
+  .background-bubbles {
+    view-transition-name: background-bubbles;
+  }
+  /* 泡泡使用独立的实时画面，避免整页淡出时叠加静止的旧截图。 */
+  ::view-transition-group(background-bubbles) {
+    animation: none;
+    z-index: 1;
+    pointer-events: none;
+  }
+  ::view-transition-old(background-bubbles) {
+    display: none;
+  }
+  ::view-transition-new(background-bubbles) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-image-pair(background-bubbles) {
+    isolation: auto;
+  }
   .particle-background[data-particles='scene'] {
     position: absolute;
     z-index: 0;

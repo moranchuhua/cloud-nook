@@ -15,6 +15,7 @@ import { createPageContext, type Cleanup, type EffectsContext } from './lifecycl
 
 let disposePage: Cleanup | undefined;
 let disposeEffects: Cleanup | undefined;
+let restoreBubbleAnimations: Cleanup | undefined;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const fine = matchMedia('(pointer: fine) and (min-width: 761px)');
 
@@ -73,6 +74,33 @@ document.addEventListener('astro:page-load', () => {
   page.on(fine, 'change', initializeEffects);
 });
 document.addEventListener('astro:before-swap', (event) => {
+  // 持久化节点仍可能重启 CSS 动画，交换后在首次绘制前恢复时间轴。
+  const capturedAt = performance.now();
+  const bubbleProgress = Array.from(document.querySelectorAll('.background-bubble')).flatMap(
+    (element) =>
+      element.getAnimations().flatMap((animation) =>
+        typeof animation.currentTime === 'number'
+          ? [
+              {
+                element,
+                currentTime: animation.currentTime,
+                running: animation.playState === 'running',
+              },
+            ]
+          : [],
+      ),
+  );
+  restoreBubbleAnimations = () => {
+    const elapsed = performance.now() - capturedAt;
+    for (const { element, currentTime, running } of bubbleProgress) {
+      if (!element.isConnected) continue;
+      for (const animation of element.getAnimations()) {
+        animation.currentTime = currentTime + (running ? elapsed : 0);
+      }
+    }
+  };
+  event.newDocument.body.dataset.effects = String(effects.enabled && !reduced.matches);
+  event.newDocument.body.toggleAttribute('data-effects-paused', document.hidden);
   if (reduced.matches) {
     const { viewTransition } = event;
     // 跳过动效会拒绝 ready，但 Astro 仍会完成页面交换。
@@ -85,4 +113,8 @@ document.addEventListener('astro:before-swap', (event) => {
   disposePage = undefined;
   event.newDocument.documentElement.dataset.theme = resolveTheme();
   event.newDocument.documentElement.dataset.background = resolveBackground();
+});
+document.addEventListener('astro:after-swap', () => {
+  restoreBubbleAnimations?.();
+  restoreBubbleAnimations = undefined;
 });

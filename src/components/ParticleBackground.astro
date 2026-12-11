@@ -28,7 +28,7 @@ const bubbles = [
 ))}
 
 {variant !== 'scene' && (
-  <div class="background-bubbles" aria-hidden="true">
+  <div class="background-bubbles" aria-hidden="true" transition:persist="background-bubbles">
     {bubbles.map(({ position, size, duration, offset }) => (
       <span
         class="background-bubble"

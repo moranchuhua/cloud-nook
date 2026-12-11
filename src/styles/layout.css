@@ -15,6 +15,51 @@
   }
 }
 @layer components {
+  /* 单独捕获前景，切页时仍盖在持续运动的泡泡层上方。 */
+  ::view-transition-group(root) {
+    animation: none;
+    z-index: 0;
+  }
+  ::view-transition-group(site-main),
+  ::view-transition-group(site-footer) {
+    animation: none;
+    z-index: 2;
+  }
+  ::view-transition-group(site-header) {
+    animation: none;
+    z-index: 3;
+  }
+  /* 旧内容立即退出，只让新正文淡入，避免两页文字同时叠在一起。 */
+  ::view-transition-old(root),
+  ::view-transition-old(site-header),
+  ::view-transition-old(site-main),
+  ::view-transition-old(site-footer) {
+    display: none;
+  }
+  ::view-transition-new(root),
+  ::view-transition-new(site-header),
+  ::view-transition-new(site-main),
+  ::view-transition-new(site-footer) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-new(site-main),
+    ::view-transition-new(site-footer) {
+      animation: page-content-enter 160ms ease-out both;
+    }
+  }
+  @keyframes page-content-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  #main {
+    view-transition-name: site-main;
+  }
   .header-actions {
     display: flex;
     align-items: center;
@@ -22,6 +67,7 @@
     gap: 8px;
   }
   .site-header {
+    view-transition-name: site-header;
     height: var(--site-header-offset);
     padding-top: env(safe-area-inset-top, 0px);
     border-bottom: 1px solid var(--line);
@@ -137,6 +183,7 @@
     display: flex !important;
   }
   .site-footer {
+    view-transition-name: site-footer;
     display: flex;
     align-items: start;
     justify-content: space-between;

@@ -101,6 +101,8 @@ label: UI / CONCEPT
 
 文章和作品的字段定义见 [内容配置](src/content.config.ts)。
 
+正文中的普通换行会显示为换行，空行仍用于分段，代码块保持原样。使用 `<details>` 折叠回答时，在 `</summary>` 与回答之间、回答与 `</details>` 之间各留一个空行，使回答按 Markdown 解析。
+
 在 Markdown 或 MDX 中使用 `mermaid` 围栏编写图表。含图表的页面会按需加载 Mermaid，在读者浏览器中生成 SVG；Linux 开发和构建只需 Node.js 与 npm 依赖，无需安装 Chrome、Chromium 或系统字体，也无需设置 `MERMAID_CHROMIUM_PATH`。加密文章在解锁后渲染图表，图表源码随正文一起加密。禁用 JavaScript、模块加载失败或图表语法错误时保留源码。Mermaid 使用已有依赖并打包为本地静态资源，不依赖 CDN；访问含图表的页面时会增加客户端脚本下载与渲染开销。
 
 ## 加密文章

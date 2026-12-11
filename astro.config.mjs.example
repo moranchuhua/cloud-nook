@@ -4,6 +4,7 @@ import { loadEnv } from 'vite';
 
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
+import { markdownLineBreaks } from './scripts/markdown-line-breaks.mjs';
 
 // 公开站点地址，例如 https://www.example.com。留空时省略规范链接和 sitemap 条目。
 const siteUrl = '';
@@ -33,6 +34,7 @@ export default defineConfig({
           updateConfig({
             markdown: {
               processor: satteri({
+                mdastPlugins: [markdownLineBreaks],
                 hastPlugins: [
                   (prefix && {
                     name: 'content-base-path',

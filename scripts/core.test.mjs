@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { markdownToHtml, mdxToHast, hastToHtml } from 'satteri';
+import { markdownLineBreaks } from './markdown-line-breaks.mjs';
 import { initializeFilters, initializeSearch } from '../src/scripts/filters.ts';
 import {
   activeHeadingIndex,
@@ -12,6 +14,29 @@ import {
   contentGroupSlug,
   pinnedFirst,
 } from '../src/utils/content.ts';
+
+test('Markdown 普通换行显示为换行，保留行内格式和分段', () => {
+  const { html } = markdownToHtml('第一行\n**第二行**\n第三行\n\n下一段', {
+    mdastPlugins: [markdownLineBreaks],
+  });
+  assert.match(html, /第一行<br>\n<strong>第二行<\/strong><br>\n第三行/);
+  assert.match(html, /<p>下一段<\/p>/);
+});
+
+test('折叠回答中的 Markdown 和 MDX 保留普通换行', () => {
+  const source = '<details>\n<summary>问题</summary>\n\n第一行\n第二行\n\n</details>';
+  const options = { mdastPlugins: [markdownLineBreaks] };
+  assert.match(markdownToHtml(source, options).html, /第一行<br>\n第二行/);
+  assert.match(hastToHtml(mdxToHast('第一行\n第二行', options)), /第一行<br>\n第二行/);
+});
+
+test('保留普通换行不会修改代码块或重复已有的硬换行', () => {
+  const { html } = markdownToHtml('第一行  \n第二行\n\n```text\n代码第一行\n代码第二行\n```', {
+    mdastPlugins: [markdownLineBreaks],
+  });
+  assert.equal([...html.matchAll(/<br>/g)].length, 1);
+  assert.match(html, /<code class="language-text">代码第一行\n代码第二行\n<\/code>/);
+});
 
 test('分类文章按标题数字标号升序排列，跨越 9 和 10 且不受日期和置顶干扰', () => {
   const posts = [12, 2, 10, 1, 11, 9, 3, 8, 5, 7, 6, 4].map((number) => ({

@@ -546,6 +546,20 @@ test('文章无目录或尚未解锁时仍有唯一的返回导航，不显示�
   }
 });
 
+test('关闭加密时保留密码仍可公开阅读和搜索，密码不进入页面', (context) => {
+  const fixture = process.env.SITE_TEST_ENCRYPTED_POST;
+  if (!fixture) return context.skip('需要通过 npm run test:site 生成样例');
+  const page = pages.find(({ route }) => route === `/posts/${fixture}/earlier/`);
+  assert.ok(page);
+  assert.match(page.html, /公开的/);
+  assert.doesNotMatch(page.html, /data-post-unlock|data-post-payload/);
+  const password = process.env.SITE_TEST_INLINE_POST_PASSWORD;
+  assert.ok(password);
+  assert.ok(!page.html.includes(password));
+  const index = JSON.parse(readFileSync(path.join(buildDirectory, 'post-search.json'), 'utf8'));
+  assert.match(index[`${fixture}/earlier`], /公开的 正文锚点/);
+});
+
 test('受保护的正文、目录和密码不出现在发布文件中，正确密码可解密', (context) => {
   const fixture = process.env.SITE_TEST_ENCRYPTED_POST;
   if (!fixture) return context.skip('需要通过 npm run test:site 生成加密样例');

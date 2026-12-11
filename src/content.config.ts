@@ -18,15 +18,16 @@ const posts = defineCollection({
         .optional(),
       pinned: z.boolean().default(false),
       encrypted: z.boolean().default(false),
-      password: z
-        .string()
-        .refine((value) => value.trim().length > 0, '密码不能为空')
-        .optional(),
+      password: z.string().optional(),
     })
-    .refine(({ encrypted, password }) => encrypted || password === undefined, {
-      path: ['password'],
-      message: '设置 password 时必须启用 encrypted: true',
-    }),
+    .refine(
+      ({ encrypted, password }) =>
+        !encrypted || password === undefined || password.trim().length > 0,
+      {
+        path: ['password'],
+        message: '密码不能为空',
+      },
+    ),
 });
 const works = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/works' }),

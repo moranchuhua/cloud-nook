@@ -67,6 +67,8 @@ description: An article from the previous year in Beijing
 date: '1999-12-31T15:30:00Z'
 tags: []
 category: ["分类 / SiteTest?#", Web]
+encrypted: false
+password: '${inlinePassword}'
 ---
 
 公开的 **正文锚点** &amp; 示例。
@@ -195,6 +197,21 @@ try {
         assert.equal(result.status, 1, `Expected category ${category} to be rejected\n${output}`);
         assert.match(output, /InvalidContentEntryDataError[\s\S]*invalid-category[\s\S]*category/);
         console.log(`✔ 文章分类校验拒绝 ${category}`);
+      }
+      for (const password of ['""', '"   "']) {
+        writeFileSync(
+          invalidFixture,
+          `---\ntitle: Invalid password\ndescription: Validation fixture\ndate: 2000-01-01\ntags: []\nencrypted: true\npassword: ${password}\n---\n`,
+        );
+        const result = spawnSync(
+          process.execPath,
+          ['node_modules/astro/bin/astro.mjs', 'sync', '--config', 'scripts/astro-test.config.mjs'],
+          { cwd: root, env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' }, encoding: 'utf8' },
+        );
+        if (result.error) throw result.error;
+        assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+        assert.match(`${result.stdout}\n${result.stderr}`, /密码不能为空/);
+        console.log('✔ 启用加密时拒绝空密码');
       }
       for (const [kind, frontmatter, message] of [
         ['category', 'tags: []\ncategory: "分类 - SiteTest"', /分类.*路径冲突/],

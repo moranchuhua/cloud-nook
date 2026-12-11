@@ -146,6 +146,42 @@ password: '替换为这篇文章的独立密码'
 
 更新网页背景时，从 [JPEG 源图](src/assets/background.jpg)导出 1500 × 1059、质量 75 的 WebP，保存为 `public/images/background.webp`。网页背景和默认社交分享图共用这张 WebP，源图保存在仓库中。
 
+### 远程目录镜像同步
+
+`npm run sync` 将本地已构建的 `dist/` **内容**同步到 Linux 主机的指定目录，不重新构建，也不会在目标下再创建 `dist/`。它会新增、覆盖文件，并删除远程目录中本地已不存在的文件，目标必须是本站专用目录。
+
+本机需在 `PATH` 中提供 OpenSSH 的 `ssh`、`scp` 和 `tar`；Windows 可启用“OpenSSH 客户端”可选功能，并使用系统自带的 tar。服务器需提供 SSH/SFTP、tar、rsync 及 coreutils 的 `realpath`、`mktemp`。例如 Debian/Ubuntu 可由管理员安装 `openssh-server tar rsync coreutils`。无需新增 npm 依赖。
+
+复制根目录的 `sync.config.json.example` 为 `sync.config.json`，填写自己的配置；实际配置已被 Git 忽略。
+
+```json
+{
+  "host": "192.0.2.10",
+  "port": 22,
+  "user": "deploy",
+  "remotePath": "/var/www/html/blog",
+  "identityFile": "C:/Users/pc/.ssh/id_ed25519"
+}
+```
+
+`host`、`user`、`remotePath` 必填，`port` 默认 `22`。`identityFile` 可省略，以使用 OpenSSH 默认密钥或 SSH Agent；相对私钥路径以仓库根目录为基准。不要在配置中保存密码或私钥内容。
+
+将本机公钥（如 `id_ed25519.pub`）的完整一行追加到远程登录用户的 `~/.ssh/authorized_keys`，私钥留在本机。远程 `.ssh` 目录权限为 `700`，`authorized_keys` 为 `600`，所有者为登录用户。首次手动 SSH 登录时，核对服务器指纹并记录到本机 `known_hosts`。脚本使用非交互密钥认证并严格检查主机公钥，不自动接受新指纹；有口令的私钥需先加载到 SSH Agent。
+
+远程目标目录需提前创建，并赋予登录用户读取、写入及进入目录的权限。脚本拒绝系统目录、符号链接目标和路径中带符号链接的目录。目标直接包含 `index.html`；例如站点 `base` 为 `/blog`、Nginx 根目录为 `/var/www/html` 时，目标应填 `/var/www/html/blog`。若通过 Docker 提供服务，目标必须是容器实际使用的宿主机挂载目录；不会自动修改镜像或重启容器。
+
+```sh
+npm run build
+npm run sync -- --dry-run
+npm run sync
+```
+
+`--dry-run` 仅在本地验证配置、产物和命令可用性，显示来源、目标及镜像删除规则，**不连接服务器**，不检查远程权限，也不会列出远程待删除文件。
+
+正式同步先检查远程环境，再将完整产物打包上传至 `/tmp/` 下的独立临时目录，成功解压后才执行 `rsync -rc --delete-delay`。包含隐藏文件，按内容校验识别变更。失败返回非零退出码并尝试清理本次临时文件；网络中断导致远程清理失败时，请按日志检查 `/tmp/cloud-nook-sync.*`，不要删除其他任务的临时目录。上传完整归档会消耗与产物体积相近的带宽，服务器需有足够空间容纳归档、解压内容及 rsync 更新文件。
+
+完全镜像会删除旧版 `_astro/` 资源和目标目录内的其他额外文件，已经打开旧页面的访客可能遇到旧资源失效。直接镜像不是整站原子发布，rsync 中断时可能留下部分更新；本功能不提供自动回滚。
+
 ### Docker
 
 仓库的 [Dockerfile](Dockerfile) 使用 Node.js 构建站点，运行时由 Nginx 提供静态文件。使用 Linux 容器，在仓库根目录运行以下命令，以域名根路径部署。
@@ -165,13 +201,13 @@ docker build --build-arg SITE_URL=https://example.com --secret id=posts_env,src=
 
 ## 开发验证
 
-| 命令                   | 用途                                                                         |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `npm run check`        | 检查 Astro 和 TypeScript                                                     |
-| `npm run format:check` | 检查 Prettier 格式                                                           |
-| `npm test`             | 测试文章排序、阅读进度、目录锚点及搜索和筛选逻辑                             |
-| `npm run test:site`    | 验证无域名、有域名和子路径三种构建场景，检查路由、链接、资源、SEO 和加密产物 |
-| `npm run build`        | 生成静态产物到 `dist/`                                                       |
-| `npm run preview`      | 本地预览已构建的站点                                                         |
+| 命令                   | 用途                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `npm run check`        | 检查 Astro 和 TypeScript                                                       |
+| `npm run format:check` | 检查 Prettier 格式                                                             |
+| `npm test`             | 测试文章排序、阅读进度、目录锚点、搜索筛选及远程同步（模拟命令，不连接服务器） |
+| `npm run test:site`    | 验证无域名、有域名和子路径三种构建场景，检查路由、链接、资源、SEO 和加密产物   |
+| `npm run build`        | 生成静态产物到 `dist/`                                                         |
+| `npm run preview`      | 本地预览已构建的站点                                                           |
 
 修改界面或交互后，先构建再预览，并在窄屏和系统减少动画模式下检查受影响的操作。开发和提交约定见 [AGENTS.md](AGENTS.md)。

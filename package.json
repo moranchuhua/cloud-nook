@@ -9,11 +9,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "sync": "node scripts/sync-dist.mjs",
     "check": "astro check",
     "astro": "astro",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "node --test scripts/core.test.mjs",
+    "test": "node --test scripts/core.test.mjs scripts/sync-dist.test.mjs",
     "test:site": "node scripts/test-site.mjs"
   },
   "dependencies": {
